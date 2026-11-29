@@ -477,13 +477,13 @@ return items;
 │       │                                                            │
 │       ├─ Success (2xx) ──▶ Continue                                │
 │       │                                                            │
-│       ├─ 4xx (client error) ──▶ IF → Log + Alert → Fallback       │
+│       ├─ 4xx (client error) ──▶ IF → Log + Alert → Fallback        │
 │       │                                                            │
-│       └─ 5xx / Timeout ──▶ Retry (3x, 5s)                         │
+│       └─ 5xx / Timeout ──▶ Retry (3x, 5s)                          │
 │                            │                                       │
 │                            ├─ Success ──▶ Continue                 │
 │                            │                                       │
-│                            └─ Fail ──▶ Circuit Breaker Check      │
+│                            └─ Fail ──▶ Circuit Breaker Check       │
 │                                         │                          │
 │                                         ├─ Open? ──▶ Fallback      │
 │                                         │                          │
