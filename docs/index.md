@@ -1,9 +1,5 @@
 # Curso: Automatización y agentes sin código para perfiles técnicos
 
-> **Guión de clase** — Estructura completa con ejemplos prácticos para impartir el curso de 18 horas.
-
----
-
 ## 🎯 Visión general del entorno de laboratorio
 
 Este curso usa un **entorno self-hosted** desplegado en un servidor Ubuntu 24.04 con Docker Compose. El stack incluye:
