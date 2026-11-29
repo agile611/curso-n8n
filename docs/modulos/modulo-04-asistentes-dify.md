@@ -245,37 +245,37 @@ END (output: final_json)
 #### Métricas de evaluación (Prompt Engineering Loop)
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    PROMPT ENGINEERING LOOP                      │
-│                                                                 │
-│  1. DISEÑAR prompt v1                                           │
-│       │                                                         │
-│       ▼                                                         │
-│  2. EJECUTAR test matrix (10-20 casos)                          │
-│       │                                                         │
-│       ▼                                                         │
-│  3. MEDIR:                                                      │
-│     - Format compliance (JSON válido %)                         │
-│     - Accuracy (clasificación correcta %)                       │
-│     - Hallucination rate (hechos inventados %)                  │
-│     - Constraint adherence (reglas negocio %)                   │
-│     - Latency / Cost (tokens)                                   │
-│       │                                                         │
-│       ▼                                                         │
+┌──────────────────────────────────────────────────────────────────┐
+│                    PROMPT ENGINEERING LOOP                       │
+│                                                                  │
+│  1. DISEÑAR prompt v1                                            │
+│       │                                                          │
+│       ▼                                                          │
+│  2. EJECUTAR test matrix (10-20 casos)                           │
+│       │                                                          │
+│       ▼                                                          │
+│  3. MEDIR:                                                       │
+│     - Format compliance (JSON válido %)                          │
+│     - Accuracy (clasificación correcta %)                        │
+│     - Hallucination rate (hechos inventados %)                   │
+│     - Constraint adherence (reglas negocio %)                    │
+│     - Latency / Cost (tokens)                                    │
+│       │                                                          │
+│       ▼                                                          │
 │  4. ANALIZAR fallos → Categorizar (formato, lógica, conocimiento)│
-│       │                                                         │
-│       ▼                                                         │
-│  5. ITERAR prompt v2 (cambiar UNA cosa a la vez)                │
-│       │                                                         │
-│       └──────────────────┐                                      │
-│                          ▼                                      │
-│                    ¿Target alcanzado?                           │
-│                       │                                         │
-│              ┌────────┴────────┐                                │
-│              ▼                ▼                                 │
-│             SÍ               NO  → Volver a 2                   │
-│           (Deploy)                                                │
-└─────────────────────────────────────────────────────────────────┘
+│       │                                                          │
+│       ▼                                                          │
+│  5. ITERAR prompt v2 (cambiar UNA cosa a la vez)                 │
+│       │                                                          │
+│       └──────────────────┐                                       │
+│                          ▼                                       │
+│                    ¿Target alcanzado?                            │
+│                       │                                          │
+│              ┌────────┴────────┐                                 │
+│              ▼                ▼                                  │
+│             SÍ               NO  → Volver a 2                    │
+│           (Deploy)                                               │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 #### Técnicas de ajuste (Prompt Patterns)
