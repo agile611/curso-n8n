@@ -29,15 +29,15 @@ Al finalizar, los participantes podrán:
 │  USER QUERY                                                                 │
 │       │                                                                     │
 │       ▼                                                                     │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐ │
-│  │  EMBEDDING  │───▶│  VECTOR DB  │───▶│  RETRIEVAL  │───▶│   LLM +     │ │
-│  │  (query →   │    │  (similarity│    │  (top-k     │    │  CONTEXT    │ │
-│  │   vector)   │    │   search)   │    │   chunks)   │    │  WINDOW     │ │
-│  └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘ │
+│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐   │
+│  │  EMBEDDING  │───▶│  VECTOR DB  │───▶│  RETRIEVAL  │───▶│   LLM +     │   │
+│  │  (query →   │    │  (similarity│    │  (top-k     │    │  CONTEXT    │   │
+│  │   vector)   │    │   search)   │    │   chunks)   │    │  WINDOW     │   │
+│  └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘   │
 │                                                                             │
 │       │                                                                     │
 │       ▼                                                                     │
-│  GENERATED ANSWER + CITATIONS [doc_1, doc_3, doc_7]                        │
+│  GENERATED ANSWER + CITATIONS [doc_1, doc_3, doc_7]                         │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -357,7 +357,7 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 │  │       └── k8s-networking.md (v1.0)                              │
 │  │                                                                 │
 │  ├── .dify-sync/                                                   │
-│  │   ├── manifest.json (doc_id ↔ file_path ↔ hash ↔ version)      │
+│  │   ├── manifest.json (doc_id ↔ file_path ↔ hash ↔ version)       │
 │  │   └── sync.log                                                  │
 │  │                                                                 │
 │  └── CI/CD PIPELINE                                                │
@@ -367,12 +367,12 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 │      │   3. Update Dify via API (upsert documents)                 │
 │      │   4. Update manifest.json                                   │
 │      │   5. Tag release: kb-v2026.01.15                            │
-│      │                                                              │
+│      │                                                             │
 │      ├── Weekly:                                                   │
 │      │   1. Scan for stale docs (review_date > 6m)                 │
 │      │   2. Alert owners                                           │
 │      │   3. Tag status: review_needed                              │
-│      │                                                              │
+│      │                                                             │
 │      └── On demand:                                                │
 │          1. Full re-index (rebuild all vectors)                    │
 │          2. Run evaluation suite (RAGAS)                           │
