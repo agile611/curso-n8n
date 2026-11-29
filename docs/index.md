@@ -23,7 +23,34 @@ Este curso usa un **entorno self-hosted** desplegado en un servidor Ubuntu 24.04
 
 > 📖 **Guía completa paso a paso**: [Guía Laboratorios Ubuntu 24.04](guia_laboratorios_ubuntu24.md)
 
-### Resumen rápido (ejecutar en el servidor de lab)
+### Instalación robusta (recomendada)
+
+Ejecuta el script de regeneración automática que limpia, configura y valida todo el stack:
+
+```bash
+# 1. Conectar al servidor Ubuntu 24.04
+ssh curso@<IP_DE_TU_SERVIDOR>
+
+# 2. Clonar repositorio (o actualizar si ya existe)
+cd ~
+if [ -d curso-n8n ]; then
+    cd curso-n8n && git fetch origin && git reset --hard origin/main && git clean -fd
+else
+    git clone https://github.com/agile611/curso-n8n.git
+    cd curso-n8n
+fi
+
+# 3. Ejecutar regeneración completa (limpia, configura, levanta y valida)
+#    Este script: limpia volúmenes previos, crea .env.lab, pull imágenes,
+#    arranca postgres/redis primero, migra Dify, espera healthchecks y testea endpoints
+bash regenerate_lab_remote.sh
+```
+
+> ⏱️ **Tiempo estimado**: 3-5 minutos para regeneración completa.
+
+### Instalación manual paso a paso
+
+Si prefieres control manual o necesitas personalizar:
 
 ```bash
 # 1. Conectar al servidor Ubuntu 24.04
@@ -34,23 +61,51 @@ cd ~
 git clone https://github.com/agile611/curso-n8n.git
 cd curso-n8n
 
-# 3. Crear archivo de variables de entorno
-# ⚠️ IMPORTANTE: Reemplaza <IP_DE_TU_SERVIDOR> por la IP real de tu máquina Ubuntu 24.04
-cat > .env.lab << 'EOF'
-LAB_HOST=<IP_DE_TU_SERVIDOR>
+# 3. Detectar IP del servidor (para LAB_HOST)
+LOCAL_IP=$(ip -4 addr show scope global | awk '/130\.117\.95\./ {print $2}' | cut -d/ -f1 | head -1)
+[ -z "$LOCAL_IP" ] && LOCAL_IP=$(hostname -I | awk '{print $1}')
+
+# 4. Crear archivo de variables de entorno
+cat > .env.lab << EOF
+LAB_HOST=$LOCAL_IP
 POSTGRES_PASSWORD=n8n_lab_2026
 REDIS_PASSWORD=redis_lab_2026
 N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
 N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
 DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
 EOF
+chmod 600 .env.lab
 
-# 4. Dar permisos y levantar stack completo
+# 5. Preparar scripts
 chmod +x init-multiple-dbs.sh envsubst.sh
-docker compose -f docker-compose.lab.yml --env-file .env.lab up -d
 
-# 5. Verificar que todo está "healthy" (2-3 min)
-watch docker compose -f docker-compose.lab.yml ps
+# 6. Limpiar despliegue previo (si existe)
+docker compose -f docker-compose.lab.yml down -v --remove-orphans 2>/dev/null || true
+docker volume ls -q --filter "label=com.docker.compose.project=curso-n8n" | xargs -r docker volume rm 2>/dev/null || true
+
+# 7. Pull imágenes más recientes
+docker compose -f docker-compose.lab.yml pull
+
+# 8. Arrancar servicios base (postgres + redis) y esperar health
+docker compose -f docker-compose.lab.yml --env-file .env.lab up -d postgres redis
+for i in {1..60}; do
+    docker compose -f docker-compose.lab.yml ps postgres | grep -q healthy && \
+    docker compose -f docker-compose.lab.yml ps redis | grep -q healthy && break
+    sleep 2
+done
+
+# 9. Arrancar resto de servicios individualmente
+for svc in n8n dify-api dify-web dify-worker docs nginx; do
+    docker compose -f docker-compose.lab.yml --env-file .env.lab up -d "$svc"
+    sleep 3
+done
+
+# 10. Migraciones Dify (requerido en primera instalación)
+sleep 15
+docker compose -f docker-compose.lab.yml run --rm --entrypoint="" dify-api python -m flask db upgrade || true
+
+# 11. Verificar estado final
+docker compose -f docker-compose.lab.yml ps
 ```
 
 ### Verificar accesos (desde TU navegador local)
@@ -59,7 +114,7 @@ watch docker compose -f docker-compose.lab.yml ps
 |----------|-----|--------------|
 | **Documentación del curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
 | **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `n8n_lab_2026` |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080` | `admin@lab.local` / `dify_lab_2026` |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080` (directo) | `admin@lab.local` / `dify_lab_2026` |
 
 > 🔔 **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080` verás *"Dify has not been initialized..."*. **Es normal** → Completa el [Setup Wizard](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard) (crear admin, workspace, omitir el proveedor de modelo si no tienes una API key).
 
