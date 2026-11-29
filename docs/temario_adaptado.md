@@ -483,7 +483,7 @@ http {
 ```bash
 # Opción A: OpenAI / Azure OpenAI (requiere API Key real)
 # En Dify UI → Settings → Model Provider → OpenAI / Azure OpenAI
-# API Key: [proporcionada por instructor]
+# API Key: [tu_api_key_openai_aqui]
 # Base URL: https://api.openai.com/v1  (o endpoint Azure)
 
 # Opción B: Ollama Local (GRATIS, sin API Key, requiere GPU/CPU)
@@ -559,48 +559,6 @@ http {
 |--------------|-------------------------|
 | **Lab 9.1** Prototipo integrado Dify + n8n | **Arquitectura completa**: Ver diagrama en módulo 9<br>**Componentes**:<br>1. n8n Webhook: `http://192.168.1.100:5678/webhook/alert-processor`<br>2. n8n Enrichment: CMDB mock + Deployment mock<br>3. Dify Workflow: `http://192.168.1.100:8080/v1/workflows/run`<br>4. n8n Decision/Execution: IF → Actions → Approval → Audit<br>5. Notificaciones: Slack webhook.site |
 | **Lab 9.2** Validar, presentar riesgos, siguientes pasos | **Test cases**:<br>- Alerta P1 crítica prod → Escalado PagerDuty<br>- Alerta P3 warning → Ticket Jira<br>- Alerta ruido → Auto-close + log<br>- Fallo Dify → Fallback n8n (ticket genérico)<br>- Fallo n8n action → Alert on-call<br>**Presentación**: 5 min por grupo + 5 min Q&A |
-
----
-
-## Checklist de Verificación Pre-Curso (Instructor)
-
-### Infraestructura
-- [ ] Servidor Ubuntu 24.04 accesible por SSH (`curso@192.168.1.100`)
-- [ ] Docker + Docker Compose instalados y funcionando
-- [ ] Puertos 5678, 8080, 8001 abiertos en firewall
-- [ ] `docker-compose.lab.yml` + `init-multiple-dbs.sh` + `nginx.lab.conf` en repo
-- [ ] Stack levantado: `docker compose -f docker-compose.lab.yml up -d`
-- [ ] Todos los contenedores "healthy" (`docker compose ps`)
-
-### n8n
-- [ ] Acceso UI: `http://192.168.1.100:5678` (admin / n8n_lab_2026)
-- [ ] Credenciales de lab creadas (HTTP Header Auth, Slack webhook.site, Jira mock)
-- [ ] Workflow de prueba "Test Connectivity" funciona
-- [ ] Execution mode: Queue (Redis) configurado
-
-### Dify
-- [ ] Acceso UI: `http://192.168.1.100:8080` (registro admin inicial)
-- [ ] Model Provider configurado (OpenAI / Azure / Ollama)
-- [ ] App de prueba "Lab Classifier" creada y funcional
-- [ ] Knowledge Base de prueba creada con docs del curso
-- [ ] API Key de app generada para integración n8n
-
-### Documentación
-- [ ] MkDocs accesible: `http://192.168.1.100:8001`
-- [ ] Navegación módulos 1-9 funcional
-- [ ] Mermaid diagrams renderizan correctamente
-
-### Datos de Prueba
-- [ ] `alert-sample.json` disponible
-- [ ] Mock endpoints (httpbin.org, webhook.site, jsonplaceholder) accesibles desde servidor
-- [ ] CMDB mock workflow desplegado en n8n (`/webhook/cmdb`)
-
-### Credenciales y Secrets (Distribuir a Alumnos)
-- [ ] n8n: URL, user, password
-- [ ] Dify: URL, user, password (tras registro)
-- [ ] Dify App API Key (para integración)
-- [ ] Model Provider API Key (si OpenAI/Azure)
-- [ ] Webhook.site URLs únicas por alumno/grupo (para Slack/Jira mock)
 
 ---
 

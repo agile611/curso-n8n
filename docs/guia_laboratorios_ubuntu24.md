@@ -292,7 +292,7 @@ curl -X POST http://192.168.1.100:5678/webhook/cmdb \
 
 **Opción A: OpenAI / Azure (Requiere API Key real)**
 1. Settings → Model Provider → OpenAI / Azure OpenAI
-2. API Key: `[proporcionada por instructor]`
+2. API Key: `[tu_api_key_openai_aqui]`
 3. Base URL: `https://api.openai.com/v1` (o endpoint Azure)
 4. Modelos: `gpt-4o-mini`, `text-embedding-3-small`
 
