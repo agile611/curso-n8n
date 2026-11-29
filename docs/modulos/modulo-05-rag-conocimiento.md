@@ -321,13 +321,13 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 
 #### Tipología de documentos y tratamiento diferenciado
 
-| Tipo de doc | Chunking | Retrieval | Prompt específico | Ejemplo |
-|-------------|----------|-----------|-------------------|---------|
-| **Runbook** | Por pasos (## Paso 1) | High precision (exact match) | "Sigue pasos ordenadamente. Si falla paso N → ve a troubleshooting" | `runbook-pod-oom.md` |
-| **Arquitectura** | Por sección (## Componentes) | Semantic + metadata filter (version) | "Describe componentes, flujos, decisiones. Cita versión." | `arch-k8s-networking.md` |
-| **API Spec** | Por endpoint (### GET /users) | Hybrid (keyword exacto path) | "Devuelve: method, path, params, response schema, errors" | `platform-api.md` |
-| **Política** | Por regla (### Regla 3.1) | Semantic + metadata (domain) | "Responde: ¿Qué se permite? ¿Qué no? ¿Excepciones? ¿Aprobación?" | `policy-security.md` |
-| **FAQ** | Por Q&A (## P: ... / ## R: ...) | High keyword match | "Respuesta directa. Si ambigua → da ambas opciones." | `faq-oncall.md` |
+| Tipo de doc | Chunking | Retrieval | Prompt específico | Ejemplo (archivo real en `lab-docs/`) |
+|-------------|----------|-----------|-------------------|----------------------------------------|
+| **Runbook** | Por pasos (## Paso 1) | High precision (exact match) | "Sigue pasos ordenadamente. Si falla paso N → ve a troubleshooting" | [`runbooks/pod-oom.md`](../lab-docs/runbooks/pod-oom.md), [`runbooks/disk-pressure.md`](../lab-docs/runbooks/disk-pressure.md) |
+| **Arquitectura** | Por sección (## Componentes) | Semantic + metadata filter (version) | "Describe componentes, flujos, decisiones. Cita versión." | [`architecture/k8s-cluster-design.md`](../lab-docs/architecture/k8s-cluster-design.md), [`architecture/networking.md`](../lab-docs/architecture/networking.md) |
+| **API Spec** | Por endpoint (### GET /users) | Hybrid (keyword exacto path) | "Devuelve: method, path, params, response schema, errors" | [`apis/platform-api.md`](../lab-docs/apis/platform-api.md), [`apis/monitoring-api.md`](../lab-docs/apis/monitoring-api.md) |
+| **Política** | Por regla (### Regla 3.1) | Semantic + metadata (domain) | "Responde: ¿Qué se permite? ¿Qué no? ¿Excepciones? ¿Aprobación?" | [`policies/change-management.md`](../lab-docs/policies/change-management.md), [`policies/security-baseline.md`](../lab-docs/policies/security-baseline.md) |
+| **FAQ** | Por Q&A (## P: ... / ## R: ...) | High keyword match | "Respuesta directa. Si ambigua → da ambas opciones." | [`faqs/oncall-faq.md`](../lab-docs/faqs/oncall-faq.md), [`faqs/access-requests.md`](../lab-docs/faqs/access-requests.md) |
 
 > 💡 **Metadatos por tipo (en Dify):**
 > ```json
@@ -353,8 +353,14 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 │  ├── docs/                                                         │
 │  │   ├── runbooks/                                                 │
 │  │   │   └── pod-oom.md (v2.1)                                     │
+│  │   │   └── disk-pressure.md (v1.3)                               │
+│  │   │   └── crashloop-backoff.md (v1.5)                           │
+│  │   │   └── network-policy.md (v1.2)                              │
 │  │   └── architecture/                                             │
-│  │       └── k8s-networking.md (v1.0)                              │
+│  │       ├── k8s-cluster-design.md (v2.0)                         │
+│  │       ├── networking.md (v1.8)                                  │
+│  │       ├── storage.md (v1.6)                                     │
+│  │       └── naming-conventions.md (v2.1)                          │
 │  │                                                                 │
 │  ├── .dify-sync/                                                   │
 │  │   ├── manifest.json (doc_id ↔ file_path ↔ hash ↔ version)       │
@@ -383,11 +389,11 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 #### Dify API para sincronización (Reference)
 
 ```bash
-# Subir/Actualizar documento
+# Subir/Actualizar documento (ejemplo con runbook)
 curl -X POST "https://dify.lab/api/datasets/{dataset_id}/documents" \
   -H "Authorization: Bearer ${DIFY_API_KEY}" \
-  -F "data={\"name\":\"pod-oom.md\",\"indexing_technique\":\"high_quality\"}" \
-  -F "file=@docs/runbooks/pod-oom.md"
+  -F "data={\"name\":\"pod-oom.md\",\"indexing_technique\":\"high_quality\", \"metadata\":{\"doc_type\":\"runbook\",\"product\":\"kubernetes\",\"version\":\"2.1\"}}" \
+  -F "file=@lab-docs/runbooks/pod-oom.md"
 
 # Eliminar documento
 curl -X DELETE "https://dify.lab/api/datasets/{dataset_id}/documents/{doc_id}" \
@@ -396,6 +402,18 @@ curl -X DELETE "https://dify.lab/api/datasets/{dataset_id}/documents/{doc_id}" \
 # Trigger re-index
 curl -X POST "https://dify.lab/api/datasets/{dataset_id}/indexing" \
   -H "Authorization: Bearer ${DIFY_API_KEY}"
+
+# Ejemplo: subir API spec
+curl -X POST "https://dify.lab/api/datasets/{dataset_id}/documents" \
+  -H "Authorization: Bearer ${DIFY_API_KEY}" \
+  -F "data={\"name\":\"platform-api.md\",\"indexing_technique\":\"high_quality\"}" \
+  -F "file=@lab-docs/apis/platform-api.md"
+
+# Ejemplo: subir arquitectura
+curl -X POST "https://dify.lab/api/datasets/{dataset_id}/documents" \
+  -H "Authorization: Bearer ${DIFY_API_KEY}" \
+  -F "data={\"name\":\"k8s-cluster-design.md\",\"indexing_technique\":\"high_quality\"}" \
+  -F "file=@lab-docs/architecture/k8s-cluster-design.md"
 ```
 
 ---
@@ -406,30 +424,46 @@ curl -X POST "https://dify.lab/api/datasets/{dataset_id}/indexing" \
 
 > **Duración:** 25 min | **Objetivo:** KB funcional con 10+ docs variados
 
-#### Documentos de laboratorio (proporcionados como ZIP / Git repo)
+#### Documentos de laboratorio (disponibles en el repositorio: `lab-docs/`)
+
+> 📁 **Estructura completa**: Ver [`lab-docs/README.md`](../lab-docs/README.md) para descripción detallada de cada archivo, metadata recomendada y comandos de subida a Dify.
 
 ```
 lab-docs/
-├── runbooks/
-│   ├── pod-oom.md              # Runbook: Pod OOMKilled
-│   ├── disk-pressure.md        # Runbook: Node Disk Pressure
-│   ├── crashloop-backoff.md    # Runbook: CrashLoopBackOff
-│   └── network-policy.md       # Runbook: NetworkPolicy debugging
-├── architecture/
-│   ├── k8s-cluster-design.md   # Diseño clusters (prod/staging/dev)
-│   ├── networking.md           # CNI, Service Mesh, Ingress
-│   └── storage.md              # CSI, PVC, Backup/Restore
-├── apis/
-│   ├── platform-api.md         # API interna Platform (OpenAPI summary)
-│   └── monitoring-api.md       # Prometheus/Grafana API
-├── policies/
-│   ├── change-management.md    # Proceso RFC, aprobaciones, ventanas
-│   ├── security-baseline.md    # Políticas seguridad (PSP, NetworkPolicy, RBAC)
-│   └── naming-conventions.md   # Convenciones naming (recursos, labels, namespaces)
-└── faqs/
-    ├── oncall-faq.md           # Preguntas frecuentes on-call
-    └── access-requests.md      # Cómo solicitar accesos
+├── README.md                      # Índice general, estructura, guía de subida a Dify
+├── runbooks/                      # 4 runbooks de diagnóstico K8s (patrón: síntomas → diagnóstico → resolución)
+│   ├── pod-oom.md                 # Runbook: Pod OOMKilled (exit code 137, memory limits, JVM/Node/Go tuning)
+│   ├── disk-pressure.md           # Runbook: Node Disk Pressure (logs, imágenes, EmptyDir, eviction)
+│   ├── crashloop-backoff.md       # Runbook: CrashLoopBackOff (logs --previous, health checks, resources)
+│   └── network-policy.md          # Runbook: NetworkPolicy debugging (Cilium/Calico, L7, DNS, default-deny)
+├── architecture/                  # 4 documentos de arquitectura de plataforma
+│   ├── k8s-cluster-design.md      # Diseño multi-cluster (prod HA activo/pasivo, staging, dev por equipo)
+│   ├── networking.md              # CNI Cilium (eBPF, NetworkPolicy L7, Service Mesh sidecar-less, Ingress NGINX + WAF)
+│   ├── storage.md                 # CSI drivers (EBS gp3/io2), StorageClasses, Velero backup/restore, DR cross-region
+│   └── naming-conventions.md      # Convenciones kebab-case, labels obligatorios (env, app, team, tier), selectores NP
+├── apis/                          # 2 especificaciones de API internas
+│   ├── platform-api.md            # API Platform (OpenAPI v1): users, teams, projects, deployments, config, webhooks
+│   └── monitoring-api.md          # Prometheus/Grafana API: query, query_range, alerts, dashboards, datasources
+├── policies/                      # 2 políticas de gobierno y seguridad
+│   ├── change-management.md       # Proceso RFC (Standard/Normal/Emergency/Major), ventanas, PIR, automatización
+│   └── security-baseline.md       # PSS restricted, NetworkPolicy default-deny, RBAC least-privilege, External Secrets, Kyverno
+└── faqs/                          # 3 FAQs operacionales
+    ├── oncall-faq.md              # 10 preguntas on-call + protocolo P1, escalado, runbooks asociados
+    ├── access-requests.md         # Proceso accesos K8s (view/developer/admin/break-glass), Cloud, DB, Git, renovación
+    └── naming-conventions.md      # Convenciones naming (duplicado por conveniencia en sección FAQs)
 ```
+
+#### Metadata recomendada por categoría (para Dify Knowledge Base)
+
+| Categoría | `doc_type` | `product` | `audience` | Ejemplo `tags` |
+|-----------|------------|-----------|------------|----------------|
+| **runbooks** | `runbook` | `kubernetes` | `oncall` | `["diagnostic", "troubleshooting", "oom", "disk-pressure", "crashloop", "networkpolicy"]` |
+| **architecture** | `architecture` | `kubernetes` | `developer,manager,oncall` | `["cluster-design", "networking", "storage", "naming"]` |
+| **apis** | `api` | `platform,monitoring` | `developer,platform` | `["openapi", "prometheus", "grafana", "rest"]` |
+| **policies** | `policy` | `platform,kubernetes` | `developer,platform,security,manager` | `["change-management", "security", "rbac", "networkpolicy", "pss"]` |
+| **faqs** | `faq` | `kubernetes,platform` | `oncall,developer,manager` | `["oncall", "access", "rbac", "iam", "git"]` |
+
+> 💡 **Tip**: Al subir a Dify, usa **Markdown-aware chunking** (800 tokens, 100 overlap) y añade la metadata anterior como *custom metadata* por documento. Esto permite filtrado preciso en retrieval (ej: `metadata_filter: doc_type=runbook AND product=kubernetes`).
 
 #### Pasos en Dify
 
