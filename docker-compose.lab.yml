@@ -141,16 +141,15 @@ services:
   dify-web:
     image: langgenius/dify-web:latest
     environment:
-      # API URL: relativa para que funcione desde cualquier IP (puerto 8080 directo)
+      # API URL: relative to nginx proxy on same port (8080)
       CONSOLE_API_URL: ""
-      # CONSOLE_WEB_URL: relativa para que funcione desde cualquier IP
+      # CONSOLE_WEB_URL: relative to nginx proxy on same port (8080)
       CONSOLE_WEB_URL: ""
-      # BASE_PATH vacío porque está en root (puerto 8080 directo, no subpath)
+      # BASE_PATH empty because served at root via nginx
       NEXT_PUBLIC_BASE_PATH: ""
       # Increase Node.js memory limit to prevent OOM
       NODE_OPTIONS: "--max-old-space-size=6144"
-    ports:
-      - "8080:3000"
+    # No direct port exposure - nginx proxy handles port 8080
     depends_on:
       - dify-api
     networks:
@@ -161,6 +160,21 @@ services:
           memory: 8G
         reservations:
           memory: 3G
+
+  # Nginx proxy for Dify (port 8080) - routes web UI and API to correct services
+  dify-nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.dify.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./envsubst.sh:/docker-entrypoint.sh:ro
+    depends_on:
+      - dify-web
+      - dify-api
+    networks:
+      - lab_net
+    entrypoint: ["/docker-entrypoint.sh", "envsubst", "/etc/nginx/nginx.conf.template"]
 
   dify-worker:
     image: langgenius/dify-api:latest

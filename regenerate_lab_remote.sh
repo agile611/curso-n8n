@@ -133,7 +133,7 @@ done
 
 # Step 7: Start remaining services individually to avoid postgres restart
 log_info "Step 7: Starting remaining services individually..."
-for service in n8n dify-api dify-web dify-worker docs nginx; do
+for service in n8n dify-api dify-web dify-worker docs nginx dify-nginx; do
     log_info "Starting $service..."
     docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d "$service"
     sleep 3
@@ -153,7 +153,7 @@ log_info "Step 9: Waiting for services to become healthy..."
 sleep 10
 
 # Check service health (services from docker-compose.lab.yml)
-SERVICES=("postgres" "redis" "n8n" "dify-api" "dify-web" "dify-worker" "docs" "nginx")
+SERVICES=("postgres" "redis" "n8n" "dify-api" "dify-web" "dify-worker" "docs" "nginx" "dify-nginx")
 for service in "${SERVICES[@]}"; do
     log_info "Checking $service..."
     for i in {1..60}; do

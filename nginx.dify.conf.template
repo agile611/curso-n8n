@@ -1,0 +1,109 @@
+events {
+    worker_connections 1024;
+}
+
+http {
+    # Use Docker's internal DNS resolver for runtime service discovery
+    resolver 127.0.0.11 valid=10s;
+
+    upstream dify_web_backend {
+        server dify-web:3000;
+    }
+    
+    upstream dify_api_backend {
+        server dify-api:5001;
+    }
+
+    server {
+        listen 8080;
+        server_name _;
+
+        # Dify Web UI (main entry point)
+        location / {
+            proxy_pass http://dify_web_backend/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_read_timeout 300s;
+            proxy_send_timeout 300s;
+            
+            # WebSocket support for Dify
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+        }
+
+        # Dify API (console/api) - proxied to dify-api
+        location /console/api/ {
+            proxy_pass http://dify_api_backend/console/api/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_read_timeout 300s;
+            proxy_send_timeout 300s;
+        }
+
+        # Dify API v1 (for workflows, apps, etc.)
+        location /v1/ {
+            proxy_pass http://dify_api_backend/v1/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_read_timeout 300s;
+            proxy_send_timeout 300s;
+        }
+
+        # Dify Setup Wizard
+        location /install {
+            proxy_pass http://dify_web_backend/install;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_read_timeout 300s;
+            proxy_send_timeout 300s;
+        }
+
+        # Dify Next.js static assets
+        location /_next/ {
+            proxy_pass http://dify_web_backend/_next/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+
+        # Dify logo/assets
+        location /logo/ {
+            proxy_pass http://dify_web_backend/logo/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Host $host;
+            expires 1y;
+            add_header Cache-Control "public, immutable";
+        }
+
+        # Health check
+        location /health {
+            return 200 "healthy\n";
+            add_header Content-Type text/plain;
+        }
+    }
+}
