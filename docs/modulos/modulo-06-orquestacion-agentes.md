@@ -29,20 +29,20 @@ Al finalizar, los participantes podrán:
 │  EXTERNAL EVENT                                                             │
 │       │                                                                     │
 │       ▼                                                                     │
-│  ┌─────────┐     ┌─────────────────┐     ┌─────────────────────────────┐  │
-│  │  n8n    │────▶│      Dify       │────▶│           n8n               │  │
-│  │ Webhook │     │  Workflow/Agent │     │  Execution Workflow         │  │
-│  │ Trigger │     │  (Analysis)     │     │  (Deterministic Actions)    │  │
-│  └─────────┘     └─────────────────┘     └─────────────────────────────┘  │
-│       │                  │                          │                      │
-│       │                  │                          │                      │
-│       ▼                  ▼                          ▼                      │
-│  Recibe:            Analiza:                  Ejecuta:                   │
-│  - Alert JSON     - Clasifica               - Crea ticket Jira           │
-│  - Git push       - Enriquece (RAG)         - Reinicia pod (kubectl)     │
-│  - Ticket creado  - Recomienda acción       - Escala en PagerDuty        │
-│  - Scheduled      - Devuelve JSON           - Notifica Slack             │
-│                   estructurado              - Registra audit log         │
+│  ┌─────────┐     ┌─────────────────┐     ┌─────────────────────────────┐    │
+│  │  n8n    │────▶│      Dify       │────▶│           n8n               │    │
+│  │ Webhook │     │  Workflow/Agent │     │  Execution Workflow         │    │
+│  │ Trigger │     │  (Analysis)     │     │  (Deterministic Actions)    │    │
+│  └─────────┘     └─────────────────┘     └─────────────────────────────┘    │
+│       │                  │                          │                       │
+│       │                  │                          │                       │
+│       ▼                  ▼                          ▼                       │
+│  Recibe:            Analiza:                  Ejecuta:                      │
+│  - Alert JSON     - Clasifica               - Crea ticket Jira              │
+│  - Git push       - Enriquece (RAG)         - Reinicia pod (kubectl)        │
+│  - Ticket creado  - Recomienda acción       - Escala en PagerDuty           │
+│  - Scheduled      - Devuelve JSON           - Notifica Slack                │
+│                   estructurado              - Registra audit log            │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -103,21 +103,21 @@ Al finalizar, los participantes podrán:
 │  USER (Slack/Teams/Web)                                                     │
 │       │                                                                     │
 │       ▼                                                                     │
-│  ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────────┐  │
-│  │   Dify Chat     │────▶│    n8n Webhook  │────▶│   n8n Workflow      │  │
-│  │   App / Agent   │     │   (Secure)      │     │   (Execution)       │  │
-│  └─────────────────┘     └─────────────────┘     └─────────────────────┘  │
-│       │                        │                        │                  │
-│       │ 1. Usuario pide:      │ 2. Valida:              │ 3. Ejecuta:      │
-│       │ "Reinicia payment-api"│ - Auth token            │ - kubectl rollout│
-│       │                       │ - Params schema         │   restart        │
-│       │                       │ - Approval check        │ - Wait ready     │
-│       │                       │ - Rate limit            │ - Verify health  │
-│       │                       │                         │                  │
-│       ▼                        ▼                        ▼                  │
-│  4. Responde:             5. Callback:              6. Audit:           │
-│  "Ejecutando...           n8n → Dify Webhook        Log completo        │
-│   Te aviso al terminar"     (async result)          + Notificación      │
+│  ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────────┐    │
+│  │   Dify Chat     │────▶│    n8n Webhook  │────▶│   n8n Workflow      │    │
+│  │   App / Agent   │     │   (Secure)      │     │   (Execution)       │    │
+│  └─────────────────┘     └─────────────────┘     └─────────────────────┘    │
+│       │                        │                        │                   │
+│       │ 1. Usuario pide:      │ 2. Valida:              │ 3. Ejecuta:       │
+│       │ "Reinicia payment-api"│ - Auth token            │ - kubectl rollout │
+│       │                       │ - Params schema         │   restart         │
+│       │                       │ - Approval check        │ - Wait ready      │
+│       │                       │ - Rate limit            │ - Verify health   │
+│       │                       │                         │                   │
+│       ▼                        ▼                        ▼                   │
+│  4. Responde:             5. Callback:              6. Audit:               │
+│  "Ejecutando...           n8n → Dify Webhook        Log completo            │
+│   Te aviso al terminar"     (async result)          + Notificación          │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -444,7 +444,7 @@ return [{
 │       │                                                                     │
 │       ▼                                                                     │
 │  ┌─────────────────┐                                                        │
-│  │ 1. SCHEMA       │  JSON Schema validation (params + approval_token)    │
+│  │ 1. SCHEMA       │  JSON Schema validation (params + approval_token)      │
 │  │    VALIDATION   │                                                        │
 │  └────────┬────────┘                                                        │
 │           │                                                                 │
@@ -454,33 +454,33 @@ return [{
 │     │                                                                       │
 │     ▼                                                                       │
 │  ┌─────────────────┐                                                        │
-│  │ 2. APPROVAL     │  Verify JWT signature, expiry, scope, nonce          │
+│  │ 2. APPROVAL     │  Verify JWT signature, expiry, scope, nonce            │
 │  │    TOKEN CHECK  │                                                        │
 │  └────────┬────────┘                                                        │
 │           │                                                                 │
 │     ┌─────┴─────┐                                                           │
 │     ▼           ▼                                                           │
-│  VALID       INVALID → Return PERMISSION_DENIED                            │
+│  VALID       INVALID → Return PERMISSION_DENIED                             │
 │     │                                                                       │
 │     ▼                                                                       │
 │  ┌─────────────────┐                                                        │
-│  │ 3. POLICY       │  Check: user role, resource ownership, time window,  │
+│  │ 3. POLICY       │  Check: user role, resource ownership, time window,    │
 │  │    ENGINE       │  rate limit, maintenance window                        │
 │  └────────┬────────┘                                                        │
 │           │                                                                 │
 │     ┌─────┴─────┐                                                           │
 │     ▼           ▼                                                           │
-│  ALLOWED    DENIED → Return POLICY_VIOLATION                               │
+│  ALLOWED    DENIED → Return POLICY_VIOLATION                                │
 │     │                                                                       │
 │     ▼                                                                       │
 │  ┌─────────────────┐                                                        │
-│  │ 4. DRY RUN      │  Simulate (kubectl --dry-run=client)                 │
+│  │ 4. DRY RUN      │  Simulate (kubectl --dry-run=client)                   │
 │  │    (OPTIONAL)   │                                                        │
 │  └────────┬────────┘                                                        │
 │           │                                                                 │
 │     ┌─────┴─────┐                                                           │
 │     ▼           ▼                                                           │
-│  OK         FAIL → Return EXECUTION_ERROR (preview)                        │
+│  OK         FAIL → Return EXECUTION_ERROR (preview)                         │
 │     │                                                                       │
 │     ▼                                                                       │
 │  EXECUTE TOOL                                                               │

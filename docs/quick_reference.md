@@ -175,10 +175,10 @@ Eres un {{ROL}} especializado en {{DOMINIO}}.
                                             [MERGE (Wait)]
                                                     │
                                                     ▼
-                                            [AUDIT LOG]
+                                               [AUDIT LOG]
                                                     │
                                                     ▼
-                                            [NOTIFY]
+                                                [NOTIFY]
 ```
 
 ---

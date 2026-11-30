@@ -347,7 +347,7 @@ return [{ json: { metrics_text: metrics, push_url: `${PUSHGATEWAY}/metrics/job/$
 │  PULL REQUEST                                                               │
 │  ├── Reviewers: 2 (1 Platform, 1 Security)                                  │
 │  ├── Required Checks: All CI pass                                           │
-│  ├── Labels: `type:feature|fix|breaking`, `env:staging|prod`               │
+│  ├── Labels: `type:feature|fix|breaking`, `env:staging|prod`                │
 │  └── Auto-merge: No (manual)                                                │
 │       │                                                                     │
 │       ▼                                                                     │
@@ -526,16 +526,16 @@ categories:
 │     │   └── Owner: quién arregla                                            │
 │     │                                                                       │
 │     ├── Clasificar acción:                                                  │
-│     │   ├── QUICK FIX (config, prompt, threshold) → This sprint            │
-│     │   ├── STRUCTURAL FIX (architectura, schema, tool) → Next sprint      │
-│     │   ├── MONITOR ONLY (ruido conocido, baja prioridad) → Backlog        │
-│     │   └── WONT FIX (edge case extremo, coste > beneficio) → Document     │
+│     │   ├── QUICK FIX (config, prompt, threshold) → This sprint             │
+│     │   ├── STRUCTURAL FIX (architectura, schema, tool) → Next sprint       │
+│     │   ├── MONITOR ONLY (ruido conocido, baja prioridad) → Backlog         │
+│     │   └── WONT FIX (edge case extremo, coste > beneficio) → Document      │
 │     │                                                                       │
-│     └── Asignar tickets en Jira/GitHub con label `failure-review`          │
+│     └── Asignar tickets en Jira/GitHub con label `failure-review`           │
 │                                                                             │
 │  3. TRACKING (Continuo)                                                     │
 │     ├── Dashboard: "Failure Trends" (4 semanas rolling)                     │
-│     ├── KPI: "Mean Time to Fix Failure" (target: < 2 sprints)              │
+│     ├── KPI: "Mean Time to Fix Failure" (target: < 2 sprints)               │
 │     └── Report: Mensual a stakeholders                                      │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -949,35 +949,3 @@ slos:
 ---
 
 ## 🔗 Siguiente: [Módulo 9: Caso práctico final integrado](modulo-09-caso-final.md)
-
-> **Preparad:** Todos los workflows/apps de labs previos, entorno de integración completo, datos de prueba end-to-end, stakeholders para revisión final.
-### Gate 3: Piloto → Productivo
-
-> **Plantilla Go/No-Go**
-
-```markdown
-# Go/No-Go Decision: [Proyecto] - [Gate X]
-
-## Criterios
-| Criterio | Target | Actual | Pass/Fail | Evidencia |
-|----------|--------|--------|-----------|-----------|
-| Checklist seguridad firmado | 100% | 100% | ✅ | Link doc |
-| Test coverage | >80% | 85% | ✅ | CI report |
-| Latencia P95 | <5s | 3.2s | ✅ | Grafana |
-| Error rate | <1% | 0.3% | ✅ | Grafana |
-| User satisfaction | >4/5 | 4.2/5 | ✅ | Survey |
-| | | | | |
-
-> **Decisión**
-> - [ ] **GO** - Proceder a siguiente etapa
-> - [ ] **CONDITIONAL GO** - Con acciones correctivas (listar)
-> - [ ] **NO-GO** - Retroceder / Cancelar (justificar)
-> 
-> ## Firmas
-> | Rol | Nombre | Decisión | Fecha |
-> |-----|--------|----------|-------|
-> | Technical Lead | | | |
-> | Platform Lead | | | |
-> | Security | | | |
-> | Product Owner | | | |
-> 

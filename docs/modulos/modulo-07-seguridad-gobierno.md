@@ -171,30 +171,30 @@ return items;
 │  LAYER 1: DIFY AGENT CONFIG                                                 │
 │  ├── Max Iterations: 5                                                      │
 │  ├── Max Tool Calls: 10                                                     │
-│  ├── Tool Allowlist: [get_cmdb, get_runbook, request_approval]             │
+│  ├── Tool Allowlist: [get_cmdb, get_runbook, request_approval]              │
 │  ├── Temperature: 0                                                         │
 │  └── System Prompt: Security Rules (ver arriba)                             │
 │                                                                             │
-│  LAYER 2: N8N TOOL WRAPPER (cada tool = n8n workflow)                      │
+│  LAYER 2: N8N TOOL WRAPPER (cada tool = n8n workflow)                       │
 │  ├── Input Schema Validation (AJV)                                          │
 │  ├── Approval Token Verification                                            │
-│  ├── Policy Engine (RBAC, time windows, rate limits)                       │
+│  ├── Policy Engine (RBAC, time windows, rate limits)                        │
 │  ├── Dry Run Simulation                                                     │
 │  ├── Execution Timeout (30s)                                                │
 │  └── Result Verification (post-execution check)                             │
 │                                                                             │
 │  LAYER 3: SUPERVISION WORKFLOW (n8n parallel)                               │
-│  ├── Session Monitoring (duration, tool count, error rate)                 │
-│  ├── Loop Detection (same tool > 3x, same params)                          │
+│  ├── Session Monitoring (duration, tool count, error rate)                  │
+│  ├── Loop Detection (same tool > 3x, same params)                           │
 │  ├── Approval Timeout Monitor (10min TTL)                                   │
 │  ├── Auto-Interrupt on Violation                                            │
 │  └── Alerting (Slack, PagerDuty, Email)                                     │
 │                                                                             │
 │  LAYER 4: INFRASTRUCTURE                                                    │
-│  ├── Network Policies (n8n/Dify solo acceso a APIs permitidas)             │
-│  ├── Secrets Management (Vault, n8n Credentials, Dify Secrets)             │
-│  ├── Audit Logging (append-only, tamper-evident)                           │
-│  └── Resource Limits (CPU, Memory, Network per container)                  │
+│  ├── Network Policies (n8n/Dify solo acceso a APIs permitidas)              │
+│  ├── Secrets Management (Vault, n8n Credentials, Dify Secrets)              │
+│  ├── Audit Logging (append-only, tamper-evident)                            │
+│  └── Resource Limits (CPU, Memory, Network per container)                   │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
