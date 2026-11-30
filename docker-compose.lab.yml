@@ -126,7 +126,8 @@ services:
       # OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       # AZURE_OPENAI_API_KEY: "${AZURE_OPENAI_API_KEY:-}"
       # OLLAMA_BASE_URL: "http://ollama:11434"
-    # No exponer puerto 5001 directamente - usar nginx proxy
+    ports:
+      - "5001:5001"
     volumes:
       - dify_storage:/var/lib/dify/storage
     depends_on:
@@ -140,16 +141,16 @@ services:
   dify-web:
     image: langgenius/dify-web:latest
     environment:
-      # API URL: usar ruta relativa a través de nginx proxy (/dify/console/api/)
-      # Esto hace que funcione desde cualquier IP sin hardcodear
+      # API URL: relativa para que funcione desde cualquier IP (puerto 8080 directo)
       CONSOLE_API_URL: ""
-      # CONSOLE_WEB_URL: URL pública a través de nginx (/dify/)
+      # CONSOLE_WEB_URL: relativa para que funcione desde cualquier IP
       CONSOLE_WEB_URL: ""
-      # BASE_PATH para subpath /dify/
-      NEXT_PUBLIC_BASE_PATH: "/dify"
+      # BASE_PATH vacío porque está en root (puerto 8080 directo, no subpath)
+      NEXT_PUBLIC_BASE_PATH: ""
       # Increase Node.js memory limit to prevent OOM
       NODE_OPTIONS: "--max-old-space-size=6144"
-    # No exponer puerto 8080 directamente - usar nginx proxy
+    ports:
+      - "8080:3000"
     depends_on:
       - dify-api
     networks:
@@ -257,7 +258,6 @@ services:
       - ./envsubst.sh:/docker-entrypoint.sh:ro
     depends_on:
       - n8n
-      - dify-web
       - docs
     networks:
       - lab_net

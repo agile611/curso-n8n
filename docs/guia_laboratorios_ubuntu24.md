@@ -85,26 +85,26 @@ watch docker compose -f docker-compose.lab.yml ps
 
 ```bash
 # Desde tu navegador LOCAL (no en el servidor)
-# Documentación: http://<IP_DE_TU_SERVIDOR>/docs/  (o :8001)
-# n8n: http://<IP_DE_TU_SERVIDOR>/n8n/  (o :5678)
-# Dify: http://<IP_DE_TU_SERVIDOR>/dify/  (via nginx proxy)
+# Documentación: http://<IP_DE_TU_SERVIDOR>/docs/  (via nginx)
+# n8n: http://<IP_DE_TU_SERVIDOR>/n8n/  (via nginx)
+# Dify: http://<IP_DE_TU_SERVIDOR>:8080/  (directo, IP-independiente)
 
 # Test rápido via curl desde el servidor
 curl -s http://localhost:5678/healthz   # n8n
-curl -s http://localhost/dify/console/api/init   # Dify API (via nginx)
+curl -s http://localhost:8080/console/api/init   # Dify API (directo)
 curl -s http://localhost:8001/          # Docs
 ```
 
 ### 0.6 ⚠️ Dify: Configuración Inicial Obligatoria (Setup Wizard)
 
-> **IMPORTANTE**: Al acceder por primera vez a `http://<IP_DE_TU_SERVIDOR>/dify/`, verás una página de error con el mensaje:
+> **IMPORTANTE**: Al acceder por primera vez a `http://<IP_DE_TU_SERVIDOR>:8080/`, verás una página de error con el mensaje:
 > > "Dify has not been initialized and installed yet. Please proceed with the initialization and installation process first."
 >
 > **Esto es NORMAL y ESPERADO**. Dify requiere un asistente de configuración inicial (Setup Wizard) la primera vez que se ejecuta.
 
 #### Pasos del Setup Wizard (ejecutar UNA sola vez):
 
-1. **Abrir en navegador**: `http://<IP_DE_TU_SERVIDOR>/dify/install`
+1. **Abrir en navegador**: `http://<IP_DE_TU_SERVIDOR>:8080/install`
 2. **Click "Get Started"**
 3. **Crear cuenta administrador**:
    - Email: `admin@lab.local` (o tu email)
@@ -123,7 +123,7 @@ curl -s http://localhost:8001/          # Docs
 
 | Campo | Valor |
 |-------|-------|
-| **URL** | `http://<IP_DE_TU_SERVIDOR>/dify/` (o `/dify/install` para setup) |
+| **URL** | `http://<IP_DE_TU_SERVIDOR>:8080/` (o `/install` para setup) |
 | **Email admin** | `admin@lab.local` |
 | **Password admin** | `dify_lab_2026` |
 | **Workspace** | `Curso n8n Lab` |
@@ -132,21 +132,21 @@ curl -s http://localhost:8001/          # Docs
 
 ```bash
 # Test API health (debe devolver JSON, no HTML)
-curl -s http://localhost/console/api/init
+curl -s http://localhost:8080/console/api/init
 
-# Test via nginx proxy
-curl -s http://localhost/dify/ | grep -c '__next_error__' && echo "Setup pendiente" || echo "Dify OK"
+# Test directo puerto 8080
+curl -s http://localhost:8080/ | grep -c '__next_error__' && echo "Setup pendiente" || echo "Dify OK"
 ```
 
 #### Comportamiento esperado en el navegador (comprobación client-side)
 
-Al abrir `http://<IP_DE_TU_SERVIDOR>/dify/` sin una sesión Dify iniciada, el navegador debe terminar en:
+Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` sin una sesión Dify iniciada, el navegador debe terminar en:
 
 ```text
-http://<IP_DE_TU_SERVIDOR>/signin?redirect_url=%2F
+http://<IP_DE_TU_SERVIDOR>:8080/signin?redirect_url=%2F
 ```
 
-Esta URL es correcta. Dify usa una ruta raíz `/<lang>/signin` internamente; nginx reenvía esa ruta al backend y mantiene las APIs bajo `/dify/console/api/`.
+Esta URL es correcta. Dify usa una ruta raíz `/<lang>/signin` internamente.
 
 > ⚠️ **Antes de iniciar sesión no debe aparecer ningún bucle infinito ni una URL con `redirect_url` encadenado varias veces.** El resultado esperado es una sola página de login con:
 > - Campo `Email`
@@ -156,8 +156,8 @@ Esta URL es correcta. Dify usa una ruta raíz `/<lang>/signin` internamente; ngi
 Durante la carga del login es normal ver respuestas `401` en:
 
 ```text
-/dify/console/api/account/profile
-/dify/console/api/refresh-token
+/console/api/account/profile
+/console/api/refresh-token
 ```
 
 Esas respuestas indican que todavía no existe una sesión válida. No son un error de redirección. Después de iniciar sesión, el navegador debe recibir cookies de Dify y navegar al dashboard sin volver a `/signin`.
@@ -171,9 +171,9 @@ Si encuentras problemas durante la instalación, estos son los fixes ya aplicado
 | **n8n: "secure cookie" error** | `N8N_SECURE_COOKIE=false` en docker compose.lab.yml |
 | **PostgreSQL: "role already exists" error** | Script `init-multiple-dbs.sh` idempotente (CREATE IF NOT EXISTS) |
 | **Dify web: OOM (out of memory)** | `NODE_OPTIONS=--max-old-space-size=6144` + límite 8G container |
-| **Dify API: "net::ERR_NAME_NOT_RESOLVED"** | `CONSOLE_API_URL` usa nginx proxy (puerto 80) → `/console/api/` |
-| **Static assets 404** (`/_next/...`, `/logo/...`) | Nginx locations `/_next/` y `/logo/` proxy a `dify-web:3000` |
-| **Dify setup wizard 404** | Nginx location `/install` proxy a `dify-web:3000/install` |
+| **Dify API: "net::ERR_NAME_NOT_RESOLVED"** | `CONSOLE_API_URL` vacía (URL relativa) → funciona en puerto 8080 directo |
+| **Static assets 404** (`/_next/...`, `/logo/...`) | Dify en puerto 8080 directo, sin proxy nginx |
+| **Dify setup wizard 404** | Dify en puerto 8080 directo, `/install` accesible directamente |
 | **n8n static assets 404** (`/static/...`, `/assets/...`) | Nginx locations `/static/` y `/assets/` proxy a `n8n:5678` |
 | **IP hardcodeada** | Variable `LAB_HOST` en `.env.lab` + `envsubst` en nginx template |
 | **docker compose version warning** | Eliminado atributo `version:` obsoleto |
@@ -188,10 +188,10 @@ curl -s -I http://localhost/static/prefers-color-scheme.css | grep -c "200" && e
 curl -s -I http://localhost/assets/index-D6_HFhbh.js | grep -c "200" && echo "n8n assets: OK"
 curl -s http://localhost/n8n/ | grep -c "n8n" && echo "n8n UI: OK"
 
-curl -s http://localhost/console/api/init && echo "Dify API: OK"
-curl -s http://localhost/dify/install | grep -c "Get Started" && echo "Dify Install: OK"
-curl -s -I http://localhost/dify/ | grep -c "307" && echo "Dify redirect: OK"
-curl -s -I http://localhost/_next/static/chunks/000sllnm6mfe0.css | grep -c "200" && echo "Dify static: OK"
+curl -s http://localhost:8080/console/api/init && echo "Dify API: OK"
+curl -s http://localhost:8080/install | grep -c "Get Started" && echo "Dify Install: OK"
+curl -s -I http://localhost:8080/ | grep -c "307" && echo "Dify redirect: OK"
+curl -s -I http://localhost:8080/_next/static/chunks/000sllnm6mfe0.css | grep -c "200" && echo "Dify static: OK"
 
 curl -s http://localhost/docs/ | head -c 50 && echo "Docs: OK"
 curl -s -I http://localhost/ | grep -c "302" && echo "Root redirect: OK"
@@ -200,7 +200,7 @@ curl -s -I http://localhost/ | grep -c "302" && echo "Root redirect: OK"
 ---
 
 ## 1. Configuración Inicial n8n (Módulo 2)
-| **Dify setup wizard 404** | Nginx location `/install` proxy a `dify-web:3000/install` |
+| **Dify setup wizard 404** | Dify en puerto 8080 directo, `/install` accesible directamente |
 | **IP hardcodeada** | Variable `LAB_HOST` en `.env.lab` + `envsubst` en nginx template |
 | **docker compose version warning** | Eliminado atributo `version:` obsoleto |
 
@@ -209,13 +209,13 @@ curl -s -I http://localhost/ | grep -c "302" && echo "Root redirect: OK"
 ```bash
 # Verificar todos los servicios
 curl -s http://localhost:5678/healthz && echo "n8n: OK"
-curl -s http://localhost/console/api/init && echo "Dify API: OK"
+curl -s http://localhost:8080/console/api/init && echo "Dify API: OK"
 curl -s http://localhost/docs/ && echo "Docs: OK"
-curl -s http://localhost/_next/static/chunks/000sllnm6mfe0.css -I | head -1 && echo "Static assets: OK"
+curl -s http://localhost:8080/_next/static/chunks/000sllnm6mfe0.css -I | head -1 && echo "Static assets: OK"
 
 # Verificar Dify setup
-curl -s http://localhost/dify/install | grep -c 'Get Started' && echo "Install page: OK"
-curl -s http://localhost/console/api/init | grep -c 'finished' && echo "Dify API: OK"
+curl -s http://localhost:8080/install | grep -c 'Get Started' && echo "Install page: OK"
+curl -s http://localhost:8080/console/api/init | grep -c 'finished' && echo "Dify API: OK"
 ```
 
 ---
@@ -284,7 +284,7 @@ curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb \
 
 ### 2.1 Primer Acceso y Registro
 
-1. Abrir `http://<IP_DE_TU_SERVIDOR>/dify/`
+1. Abrir `http://<IP_DE_TU_SERVIDOR>:8080/`
 2. Registrar usuario admin (email, password)
 3. Completar setup inicial de workspace
 
@@ -478,13 +478,13 @@ curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring \
    - Start node: inputs `alert_json`, `cmdb_data`
    - LLM node: Clasificar + Recomendar (output JSON schema)
    - End node: Output estructurado
-   - Publish → Obtener **Workflow Run URL**: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`
+   - Publish → Obtener **Workflow Run URL**: `http://<IP_DE_TU_SERVIDOR>:8080/v1/workflows/run`
 
 2. **En n8n**: Workflow `Lab 6.1 - n8n to Dify`
    - Webhook Trigger: `/alert-processor`
    - HTTP Request → CMDB Mock
    - **HTTP Request → Dify Workflow**:
-     - URL: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`
+     - URL: `http://<IP_DE_TU_SERVIDOR>:8080/v1/workflows/run`
      - Method: POST
      - Headers: `Authorization: Bearer app-xxxxxxxxxxxxx` (API Key Dify), `Content-Type: application/json`
      - Body:
@@ -602,8 +602,8 @@ docker image prune -f
 | **n8n UI** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
 | **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
 | **n8n API** | `http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/` | Basic Auth admin:n8n_lab_2026 |
-| **Dify UI** | `http://<IP_DE_TU_SERVIDOR>/dify/` | Tu registro |
-| **Dify API** | `http://<IP_DE_TU_SERVIDOR>/dify/v1/` | Bearer <APP_API_KEY> |
+| **Dify UI** | `http://<IP_DE_TU_SERVIDOR>:8080/` | Tu registro |
+| **Dify API** | `http://<IP_DE_TU_SERVIDOR>:8080/v1/` | Bearer <APP_API_KEY> |
 | **CMDB Mock** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb` | - |
 | **Ollama (si usado)** | `http://<IP_DE_TU_SERVIDOR>:11434` | - |
 | **httpbin.org** | https://httpbin.org | - |

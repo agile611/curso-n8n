@@ -10,11 +10,11 @@
 |----------|-----|--------------|
 | **Docs Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
 | **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `n8n_lab_2026` |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>/dify/` | `admin@lab.local` / `dify_lab_2026` |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | `admin@lab.local` / `dify_lab_2026` |
 | **n8n Webhooks** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
-| **Dify API** | `http://<IP_DE_TU_SERVIDOR>/console/api/` | `Bearer <APP_API_KEY>` |
+| **Dify API** | `http://<IP_DE_TU_SERVIDOR>:8080/console/api/` | `Bearer <APP_API_KEY>` |
 
-> ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>/dify/` el navegador termina en `http://<IP_DE_TU_SERVIDOR>/signin?redirect_url=%2F` si no hay sesión iniciada. Completa el Setup Wizard en `/dify/install` (ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md)). No debe aparecer ningún bucle `redirect_url=redirect_url=...`.
+> ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` el navegador termina en `http://<IP_DE_TU_SERVIDOR>:8080/signin?redirect_url=%2F` si no hay sesión iniciada. Completa el Setup Wizard en `/install` (ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md)). No debe aparecer ningún bucle `redirect_url=redirect_url=...`.
 
 > 💡 **IP del servidor**: Configurada en `.env.lab` como `LAB_HOST=<IP_DE_TU_SERVIDOR>`. nginx usa `envsubst` para sustituir `${LAB_HOST}` en la configuración.
 

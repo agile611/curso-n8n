@@ -74,9 +74,9 @@ docker compose -f docker-compose.lab.yml ps
 # 7. Acceder a interfaces (desde navegador LOCAL del alumno)
 # - Documentación del curso: http://<IP_DE_TU_SERVIDOR>/docs/
 # - n8n: http://<IP_DE_TU_SERVIDOR>/n8n/ (admin / n8n_lab_2026)
-# - Dify: http://<IP_DE_TU_SERVIDOR>/dify/ (admin@lab.local / dify_lab_2026)
+# - Dify: http://<IP_DE_TU_SERVIDOR>:8080/ (admin@lab.local / dify_lab_2026)
 
-> ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>/dify/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el Setup Wizard en `/dify/install` (crear admin, workspace y omitir el proveedor de modelo si no tienes una API key). Ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard).
+> ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el Setup Wizard en `/install` (crear admin, workspace y omitir el proveedor de modelo si no tienes una API key). Ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard).
 ```
 
 > 🌐 **Comportamiento client-side esperado**: sin sesión iniciada, Dify termina en `/signin?redirect_url=%2F`. Las respuestas `401` de `account/profile` y `refresh-token` son normales antes del login. No debe existir una cadena `redirect_url=redirect_url=redirect_url=...`.
@@ -204,7 +204,7 @@ services:
       
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      # URLs internas para comunicación entre servicios (no exponer puertos directamente)
+      # URLs internas para comunicación entre servicios
       CONSOLE_API_URL: "http://dify-api:5001"
       CONSOLE_WEB_URL: "http://dify-web:3000"
       SERVICE_API_URL: "http://dify-api:5001/v1"
@@ -218,6 +218,8 @@ services:
       # OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       # AZURE_OPENAI_API_KEY: "${AZURE_OPENAI_API_KEY:-}"
       # OLLAMA_BASE_URL: "http://ollama:11434"
+    ports:
+      - "5001:5001"
     volumes:
       - dify_storage:/var/lib/dify/storage
     depends_on:
@@ -231,15 +233,24 @@ services:
   dify-web:
     image: langgenius/dify-web:latest
     environment:
-      # URLs relativas a través de nginx proxy (/dify/) - funciona desde cualquier IP
+      # URLs relativas para funcionar desde cualquier IP (puerto 8080 directo)
       CONSOLE_API_URL: ""
       CONSOLE_WEB_URL: ""
-      NEXT_PUBLIC_BASE_PATH: "/dify"
-    # No exponer puerto 8080 directamente - usar nginx proxy
+      NEXT_PUBLIC_BASE_PATH: ""
+      # Increase Node.js memory limit to prevent OOM
+      NODE_OPTIONS: "--max-old-space-size=6144"
+    ports:
+      - "8080:3000"
     depends_on:
       - dify-api
     networks:
       - lab_net
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+        reservations:
+          memory: 3G
 
   dify-worker:
     image: langgenius/dify-api:latest
@@ -345,10 +356,6 @@ http {
         server n8n:5678;
     }
     
-    upstream dify_backend {
-        server dify-web:80;
-    }
-    
     upstream docs_backend {
         server docs:8001;
     }
@@ -369,18 +376,6 @@ http {
             proxy_set_header X-Forwarded-Proto $scheme;
             proxy_read_timeout 300s;
             proxy_send_timeout 300s;
-        }
-
-        # Dify
-        location /dify/ {
-            proxy_pass http://dify_backend/;
-            proxy_http_version 1.1;
-            proxy_set_header Upgrade $http_upgrade;
-            proxy_set_header Connection "upgrade";
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto $scheme;
         }
 
         # Documentación
@@ -476,7 +471,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 20.04 |
 |--------------|-------------------------|
-| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://<IP_DE_TU_SERVIDOR>/dify/`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chat Assistant"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
+| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://<IP_DE_TU_SERVIDOR>:8080/`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chat Assistant"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
 | **Lab 4.2** Prompts con objetivo/contexto/restricciones | **System Prompt**: Copiar plantilla del módulo 4<br>**Variables**: Definir en Start node: `alert_json`, `cmdb_data`, `runbook_summary` |
 | **Lab 4.3** Comparar resultados | **Testing**: Usar "Debug & Preview" panel en Dify<br>**Documentar**: Capturas de pantalla + tabla comparativa en doc compartido |
 
@@ -522,7 +517,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 6.1** Conectar n8n ↔ Dify | **Dify Workflow API**: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`<br>**Auth**: Header `Authorization: Bearer <DIFY_APP_API_KEY>`<br>**n8n HTTP Request**: POST a Dify con JSON input → Parse output JSON |
+| **Lab 6.1** Conectar n8n ↔ Dify | **Dify Workflow API**: `http://<IP_DE_TU_SERVIDOR>:8080/v1/workflows/run`<br>**Auth**: Header `Authorization: Bearer <DIFY_APP_API_KEY>`<br>**n8n HTTP Request**: POST a Dify con JSON input → Parse output JSON |
 | **Lab 6.2** Automatización clasifica + propone acción | **Dify Agent**: Crear Agent con tools (HTTP Request a n8n webhook)<br>**n8n**: Workflow "Executor" que recibe action_type + params → ejecuta acción real |
 | **Lab 6.3** Aprobación humana antes de ejecutar | **n8n Wait Node**: Webhook URL `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/<execution_id>`<br>**Simular aprobación**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/abc123 -d '{"approved":true}'` |
 
@@ -559,7 +554,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 9.1** Prototipo integrado Dify + n8n | **Arquitectura completa**: Ver diagrama en módulo 9<br>**Componentes**:<br>1. n8n Webhook: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alert-processor`<br>2. n8n Enrichment: CMDB mock + Deployment mock<br>3. Dify Workflow: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`<br>4. n8n Decision/Execution: IF → Actions → Approval → Audit<br>5. Notificaciones: Slack webhook.site |
+| **Lab 9.1** Prototipo integrado Dify + n8n | **Arquitectura completa**: Ver diagrama en módulo 9<br>**Componentes**:<br>1. n8n Webhook: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alert-processor`<br>2. n8n Enrichment: CMDB mock + Deployment mock<br>3. Dify Workflow: `http://<IP_DE_TU_SERVIDOR>:8080/v1/workflows/run`<br>4. n8n Decision/Execution: IF → Actions → Approval → Audit<br>5. Notificaciones: Slack webhook.site |
 | **Lab 9.2** Validar, presentar riesgos, siguientes pasos | **Test cases**:<br>- Alerta P1 crítica prod → Escalado PagerDuty<br>- Alerta P3 warning → Ticket Jira<br>- Alerta ruido → Auto-close + log<br>- Fallo Dify → Fallback n8n (ticket genérico)<br>- Fallo n8n action → Alert on-call<br>**Presentación**: 5 min por grupo + 5 min Q&A |
 
 ---
@@ -609,9 +604,9 @@ docker compose -f docker-compose.lab.yml down -v
 |----------|-----|--------------|
 | **Documentación Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
 | **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>/dify/` | Registro inicial |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | Registro inicial |
 | **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
-| **Dify API Base** | `http://<IP_DE_TU_SERVIDOR>/dify/v1/` | Bearer <APP_API_KEY> |
+| **Dify API Base** | `http://<IP_DE_TU_SERVIDOR>:8080/v1/` | Bearer <APP_API_KEY> |
 | **Mock HTTPBin** | https://httpbin.org | - |
 | **Mock Webhook.site** | https://webhook.site | - |
 

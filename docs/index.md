@@ -6,12 +6,12 @@ Este curso usa un **entorno self-hosted** desplegado en un servidor Ubuntu 24.04
 
 | Servicio | Qué hace | Acceso (desde tu navegador) |
 |----------|----------|------------------------------|
-| **n8n** | Orquestación de workflows, webhooks, integraciones | `http://<IP>/n8n/` |
-| **Dify** | IA, RAG, agentes, workflows de IA | `http://<IP>/dify/` (via nginx proxy) |
+| **n8n** | Orquestación de workflows, webhooks, integraciones | `http://<IP>/n8n/` (via nginx) |
+| **Dify** | IA, RAG, agentes, workflows de IA | `http://<IP>:8080/` (directo, IP-independiente) |
 | **PostgreSQL** | Base de datos compartida (n8n + Dify) | Interna |
 | **Redis** | Colas, caché, sesiones | Interna |
-| **Documentación (MkDocs)** | Este sitio web | `http://<IP>/docs/` |
-| **Nginx** | Reverse proxy (puerto 80/443) | Termina TLS, enruta `/n8n/`, `/dify/`, `/docs/` |
+| **Documentación (MkDocs)** | Este sitio web | `http://<IP>/docs/` (via nginx) |
+| **Nginx** | Reverse proxy (puerto 80/443) | Termina TLS, enruta `/n8n/`, `/docs/` |
 
 > 💡 **Arquitectura**: Todo corre en contenedores Docker en la misma red `lab_net`. Nginx expone solo el puerto 80/443; los servicios internos no están expuestos directamente.
 
@@ -114,11 +114,11 @@ docker compose -f docker-compose.lab.yml ps
 |----------|-----|--------------|
 | **Documentación del curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
 | **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `n8n_lab_2026` |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>/dify/` (via nginx) | `admin@lab.local` / `dify_lab_2026` |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` (directo, IP-independiente) | `admin@lab.local` / `dify_lab_2026` |
 
-> 🔔 **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>/dify/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el [Setup Wizard](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard) (crear admin, workspace, omitir el proveedor de modelo si no tienes una API key).
+> 🔔 **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el [Setup Wizard](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard) (crear admin, workspace, omitir el proveedor de modelo si no tienes una API key).
 
-> 🌐 **Comportamiento esperado**: sin sesión iniciada, Dify termina en `http://<IP_DE_TU_SERVIDOR>/signin?redirect_url=%2F`. Una página de login estable sin bucles de `redirect_url` indica que la ruta está correcta.
+> 🌐 **Comportamiento esperado**: sin sesión iniciada, Dify termina en `http://<IP_DE_TU_SERVIDOR>:8080/signin?redirect_url=%2F`. Una página de login estable sin bucles de `redirect_url` indica que la ruta está correcta.
 
 > 🔧 **Correcciones ya aplicadas**: cookie segura de n8n, PostgreSQL idempotente, memoria de Dify, URL de API mediante nginx, recursos estáticos, setup wizard e IP dinámica con `LAB_HOST`. Ver [Guía Laboratorios §0.7](guia_laboratorios_ubuntu24.md#07-fixes-aplicados-troubleshooting-comun).
 
