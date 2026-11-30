@@ -3,8 +3,8 @@
 
 set -e
 
-# Use postgres superuser for initialization (not POSTGRES_USER which is n8n)
-export PGUSER=postgres
+# Use the actual superuser (POSTGRES_USER, which is n8n in our case)
+export PGUSER="${POSTGRES_USER:-postgres}"
 
 function create_user_and_database() {
     local database=$1
