@@ -357,7 +357,7 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 │  │   │   └── crashloop-backoff.md (v1.5)                           │
 │  │   │   └── network-policy.md (v1.2)                              │
 │  │   └── architecture/                                             │
-│  │       ├── k8s-cluster-design.md (v2.0)                         │
+│  │       ├── k8s-cluster-design.md (v2.0)                          │
 │  │       ├── networking.md (v1.8)                                  │
 │  │       ├── storage.md (v1.6)                                     │
 │  │       └── naming-conventions.md (v2.1)                          │
