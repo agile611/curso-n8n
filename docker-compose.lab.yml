@@ -90,7 +90,7 @@ services:
 
   # Dify - IA, RAG, Agentes
   dify-api:
-    image: langgenius/dify-api:latest
+    image: langgenius/dify-api:1.2.0
     environment:
       # Database
       DB_TYPE: "postgresql"
@@ -139,7 +139,7 @@ services:
       - lab_net
 
   dify-web:
-    image: langgenius/dify-web:latest
+    image: langgenius/dify-web:1.2.0
     environment:
       # API URL: relative to nginx proxy on same port (8080)
       CONSOLE_API_URL: ""
@@ -177,7 +177,7 @@ services:
     entrypoint: ["/docker-entrypoint.sh", "envsubst", "/etc/nginx/nginx.conf.template"]
 
   dify-worker:
-    image: langgenius/dify-api:latest
+    image: langgenius/dify-api:1.2.0
     command: ["celery", "worker", "-A", "app.celery", "-Q", "default", "-c", "2"]
     environment:
       DB_TYPE: "postgresql"
@@ -202,7 +202,7 @@ services:
 
   # Plugin Daemon for Dify plugins
   dify-plugin-daemon:
-    image: langgenius/dify-plugin-daemon:main-local
+    image: langgenius/dify-plugin-daemon:1.2.0
     environment:
       # Database
       DB_TYPE: "postgresql"
