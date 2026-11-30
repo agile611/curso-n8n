@@ -174,14 +174,10 @@ log_info "Dify setup may take 60-120 seconds. Please be patient..."
 
 for i in {1..60}; do
     # Check Dify web UI on port 8080 (direct, IP-independent)
-    if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/setup" 2>/dev/null; then
-        log_success "Dify initialization detected - setup in progress or complete"
-        sleep 5
-        # Verify Dify is fully up by checking a stable endpoint
-        if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/system-features" 2>/dev/null; then
-            log_success "Dify is fully initialized!"
-            break
-        fi
+    # Use /console/api/init which returns JSON when Dify is ready
+    if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/init" 2>/dev/null; then
+        log_success "Dify is fully initialized!"
+        break
     fi
     if [[ $i -eq 60 ]]; then
         log_warn "Dify setup still in progress - but services are running. Access may work in background."
