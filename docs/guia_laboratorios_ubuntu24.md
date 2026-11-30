@@ -1,6 +1,6 @@
 # Guía de Laboratorios - Ubuntu 24.04 Server
 
-> **Entorno**: Ubuntu 24.04 LTS | **IP ejemplo**: `192.168.1.100` | **Usuario**: `curso` | **IP del servidor**: `<IP_DE_TU_SERVIDOR>` (configurada en `.env.lab` como `LAB_HOST`)
+> **Entorno**: Ubuntu 24.04 LTS | **IP ejemplo**: `<IP_DE_TU_SERVIDOR>` | **Usuario**: `curso` | **IP del servidor**: `<IP_DE_TU_SERVIDOR>` (configurada en `.env.lab` como `LAB_HOST`)
 
 ---
 
@@ -87,24 +87,24 @@ watch docker compose -f docker-compose.lab.yml ps
 # Desde tu navegador LOCAL (no en el servidor)
 # Documentación: http://<IP_DE_TU_SERVIDOR>/docs/  (o :8001)
 # n8n: http://<IP_DE_TU_SERVIDOR>/n8n/  (o :5678)
-# Dify: http://<IP_DE_TU_SERVIDOR>/dify/  (o :8080)
+# Dify: http://<IP_DE_TU_SERVIDOR>/dify/  (via nginx proxy)
 
 # Test rápido via curl desde el servidor
 curl -s http://localhost:5678/healthz   # n8n
-curl -s http://localhost/console/api/init   # Dify API (via nginx)
+curl -s http://localhost/dify/console/api/init   # Dify API (via nginx)
 curl -s http://localhost:8001/          # Docs
 ```
 
 ### 0.6 ⚠️ Dify: Configuración Inicial Obligatoria (Setup Wizard)
 
-> **IMPORTANTE**: Al acceder por primera vez a `http://<IP_DE_TU_SERVIDOR>/dify/` (o `http://<IP_DE_TU_SERVIDOR>:8080`), verás una página de error con el mensaje:
+> **IMPORTANTE**: Al acceder por primera vez a `http://<IP_DE_TU_SERVIDOR>/dify/`, verás una página de error con el mensaje:
 > > "Dify has not been initialized and installed yet. Please proceed with the initialization and installation process first."
 >
 > **Esto es NORMAL y ESPERADO**. Dify requiere un asistente de configuración inicial (Setup Wizard) la primera vez que se ejecuta.
 
 #### Pasos del Setup Wizard (ejecutar UNA sola vez):
 
-1. **Abrir en navegador**: `http://<IP_DE_TU_SERVIDOR>/dify/install` (o `http://<IP_DE_TU_SERVIDOR>:8080/install`)
+1. **Abrir en navegador**: `http://<IP_DE_TU_SERVIDOR>/dify/install`
 2. **Click "Get Started"**
 3. **Crear cuenta administrador**:
    - Email: `admin@lab.local` (o tu email)
@@ -228,7 +228,7 @@ curl -s http://localhost/console/api/init | grep -c 'finished' && echo "Dify API
 
 ### 1.1 Primer Acceso y Credenciales de Lab
 
-1. Abrir `http://192.168.1.100:5678`
+1. Abrir `http://<IP_DE_TU_SERVIDOR>/n8n/`
 2. Login: `admin` / `n8n_lab_2026`
 3. Completar setup inicial (owner, email, password - puede ser mismo)
 
@@ -273,7 +273,7 @@ curl -s http://localhost/console/api/init | grep -c 'finished' && echo "Dify API
 
 **Test:**
 ```bash
-curl -X POST http://192.168.1.100:5678/webhook/cmdb \
+curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb \
   -H "Content-Type: application/json" \
   -d '{"instance": "prod-web-01"}'
 ```
@@ -284,7 +284,7 @@ curl -X POST http://192.168.1.100:5678/webhook/cmdb \
 
 ### 2.1 Primer Acceso y Registro
 
-1. Abrir `http://192.168.1.100:8080`
+1. Abrir `http://<IP_DE_TU_SERVIDOR>/dify/`
 2. Registrar usuario admin (email, password)
 3. Completar setup inicial de workspace
 
@@ -312,7 +312,7 @@ docker exec -it ollama ollama pull llama3.1:8b
 
 Luego en Dify:
 1. Settings → Model Provider → Ollama
-2. Base URL: `http://192.168.1.100:11434`
+2. Base URL: `http://<IP_DE_TU_SERVIDOR>:11434`
 3. Seleccionar: `llama3.1:8b` (chat) + `nomic-embed-text` (embedding)
 
 ### 2.3 Crear Knowledge Base para Labs (Módulo 5)
@@ -415,7 +415,7 @@ EOF
 ```bash
 # Activar workflow con Webhook Trigger
 # Path: /lab21/request
-curl -X POST http://192.168.1.100:5678/webhook/lab21/request \
+curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/lab21/request \
   -H "Content-Type: application/json" \
   -d @~/curso-n8n/request-sample.json
 ```
@@ -426,14 +426,14 @@ curl -X POST http://192.168.1.100:5678/webhook/lab21/request \
 1. Workflow: `Lab 3.1 - Alert Webhook`
 2. Webhook Trigger: Path `/alertas/monitoring`, Method POST, Response Mode: On Received
 3. Set: Validar + Sanitizar (Function node con sanitización Módulo 7)
-4. HTTP Request → CMDB Mock: `http://192.168.1.100:5678/webhook/cmdb`
+4. HTTP Request → CMDB Mock: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb`
 5. IF: Severity critical + env production → P1
 6. HTTP Request → Dify Analysis (ver Módulo 6)
 7. Respond to Webhook (si sync) o solo log (si async)
 
 **Test:**
 ```bash
-curl -X POST http://192.168.1.100:5678/webhook/alertas/monitoring \
+curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring \
   -H "Content-Type: application/json" \
   -H "X-Webhook-Token: lab-token-2026" \
   -d @~/curso-n8n/alert-sample.json
@@ -478,13 +478,13 @@ curl -X POST http://192.168.1.100:5678/webhook/alertas/monitoring \
    - Start node: inputs `alert_json`, `cmdb_data`
    - LLM node: Clasificar + Recomendar (output JSON schema)
    - End node: Output estructurado
-   - Publish → Obtener **Workflow Run URL**: `http://192.168.1.100:8080/v1/workflows/run`
+   - Publish → Obtener **Workflow Run URL**: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`
 
 2. **En n8n**: Workflow `Lab 6.1 - n8n to Dify`
    - Webhook Trigger: `/alert-processor`
    - HTTP Request → CMDB Mock
    - **HTTP Request → Dify Workflow**:
-     - URL: `http://192.168.1.100:8080/v1/workflows/run`
+     - URL: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`
      - Method: POST
      - Headers: `Authorization: Bearer app-xxxxxxxxxxxxx` (API Key Dify), `Content-Type: application/json`
      - Body:
@@ -504,7 +504,7 @@ curl -X POST http://192.168.1.100:5678/webhook/alertas/monitoring \
 
 **Lab 6.3 - Aprobación Humana:**
 1. n8n **Wait Node** (Webhook mode)
-   - Webhook URL: `http://192.168.1.100:5678/webhook/approval/{{ $execution.id }}`
+   - Webhook URL: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/{{ $execution.id }}`
    - Timeout: 3600 (1 hora)
 2. Rama True (approved) → Ejecutar acción
 3. Rama False/Timeout → Escalar / Notificar / Log
@@ -512,7 +512,7 @@ curl -X POST http://192.168.1.100:5678/webhook/alertas/monitoring \
 **Simular aprobación:**
 ```bash
 # Obtener execution ID de la ejecución en espera
-curl -X POST http://192.168.1.100:5678/webhook/approval/<EXECUTION_ID> \
+curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/<EXECUTION_ID> \
   -H "Content-Type: application/json" \
   -d '{"approved": true, "comment": "Aprobado por on-call"}'
 ```
@@ -554,7 +554,7 @@ docker compose -f ~/curso-n8n/docker-compose.lab.yml restart
 
 ```bash
 # Via API (requiere workflow activo)
-curl -X GET http://192.168.1.100:5678/api/v1/workflows \
+curl -X GET http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows \
   -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
   > ~/n8n-backup-$(date +%Y%m%d-%H%M).json
 
@@ -598,14 +598,14 @@ docker image prune -f
 
 | Qué | URL | Credenciales |
 |-----|-----|--------------|
-| **Docs Curso** | http://192.168.1.100:8001 | - |
-| **n8n UI** | http://192.168.1.100:5678 | admin / n8n_lab_2026 |
-| **n8n Webhook Base** | http://192.168.1.100:5678/webhook/ | - |
-| **n8n API** | http://192.168.1.100:5678/api/v1/ | Basic Auth admin:n8n_lab_2026 |
-| **Dify UI** | http://192.168.1.100:8080 | Tu registro |
-| **Dify API** | http://192.168.1.100:8080/v1/ | Bearer <APP_API_KEY> |
-| **CMDB Mock** | http://192.168.1.100:5678/webhook/cmdb | - |
-| **Ollama (si usado)** | http://192.168.1.100:11434 | - |
+| **Docs Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | - |
+| **n8n UI** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
+| **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
+| **n8n API** | `http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/` | Basic Auth admin:n8n_lab_2026 |
+| **Dify UI** | `http://<IP_DE_TU_SERVIDOR>/dify/` | Tu registro |
+| **Dify API** | `http://<IP_DE_TU_SERVIDOR>/dify/v1/` | Bearer <APP_API_KEY> |
+| **CMDB Mock** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb` | - |
+| **Ollama (si usado)** | `http://<IP_DE_TU_SERVIDOR>:11434` | - |
 | **httpbin.org** | https://httpbin.org | - |
 | **webhook.site** | https://webhook.site | Crear UUID propio |
 | **jsonplaceholder** | https://jsonplaceholder.typicode.com | - |
@@ -636,4 +636,4 @@ Cada alumno debe entregar:
 
 ---
 
-> **Nota**: Reemplazar `192.168.1.100` por la **IP real del servidor** en todos los comandos y configuraciones.
+> **Nota**: Reemplazar `<IP_DE_TU_SERVIDOR>` por la **IP real del servidor** en todos los comandos y configuraciones.

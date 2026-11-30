@@ -1,6 +1,6 @@
 # Temario Adaptado: Automatización y agentes sin código para perfiles técnicos
 
-> **Versión adaptada** al contenido disponible en `/docs/modulos/` y entorno de laboratorio **Ubuntu 24.04** (IP ejemplo: `192.168.1.100` — cada alumno usa su propia IP)
+> **Versión adaptada** al contenido disponible en `/docs/modulos/` y entorno de laboratorio **Ubuntu 24.04** (IP ejemplo: `<IP_DE_TU_SERVIDOR>` — cada alumno usa su propia IP)
 
 ---
 
@@ -34,7 +34,7 @@
 | **Usuario** | `curso` (sudo sin password configurado) |
 | **Docker** | Docker Engine + Docker Compose Plugin |
 | **Puertos expuestos** | 22 (SSH), 80/443 (nginx), 5678 (n8n), 8080 (Dify), 8001 (MkDocs docs) |
-| **IP del servidor** | Configurada en `.env.lab` como `LAB_HOST=<IP_DE_TU_SERVIDOR>` (ej. `192.168.1.100`) |
+| **IP del servidor** | Configurada en `.env.lab` como `LAB_HOST=<IP_DE_TU_SERVIDOR>` |
 
 ### Preparación Previa (Ejecutar ANTES del curso)
 
@@ -136,11 +136,11 @@ services:
   n8n:
     image: n8nio/n8n:latest
     environment:
-      # Base config
-      N8N_HOST: "192.168.1.100"
+      # Base config - usa LAB_HOST del .env.lab
+      N8N_HOST: "${LAB_HOST}"
       N8N_PORT: "5678"
       N8N_PROTOCOL: "http"
-      WEBHOOK_URL: "http://192.168.1.100:5678/"
+      WEBHOOK_URL: "http://${LAB_HOST}:5678/"
       GENERIC_TIMEZONE: "Europe/Madrid"
       
       # Database
@@ -204,10 +204,11 @@ services:
       
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      CONSOLE_API_URL: "http://192.168.1.100:8080"
-      CONSOLE_WEB_URL: "http://192.168.1.100:8080"
-      SERVICE_API_URL: "http://192.168.1.100:8080/v1"
-      FILES_URL: "http://192.168.1.100:8080/v1/files"
+      # URLs internas para comunicación entre servicios (no exponer puertos directamente)
+      CONSOLE_API_URL: "http://dify-api:5001"
+      CONSOLE_WEB_URL: "http://dify-web:3000"
+      SERVICE_API_URL: "http://dify-api:5001/v1"
+      FILES_URL: "http://dify-api:5001/v1/files"
       
       # Storage (local para lab)
       STORAGE_TYPE: "local"
@@ -230,10 +231,11 @@ services:
   dify-web:
     image: langgenius/dify-web:latest
     environment:
-      CONSOLE_API_URL: "http://192.168.1.100:8080"
-      CONSOLE_WEB_URL: "http://192.168.1.100:8080"
-    ports:
-      - "8080:3000"
+      # URLs relativas a través de nginx proxy (/dify/) - funciona desde cualquier IP
+      CONSOLE_API_URL: ""
+      CONSOLE_WEB_URL: ""
+      NEXT_PUBLIC_BASE_PATH: "/dify"
+    # No exponer puerto 8080 directamente - usar nginx proxy
     depends_on:
       - dify-api
     networks:
@@ -353,7 +355,7 @@ http {
 
     server {
         listen 80;
-        server_name 192.168.1.100;
+        server_name ${LAB_HOST};
 
         # n8n
         location /n8n/ {
@@ -420,8 +422,8 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 2.1** Workflow solicitud técnica | **Acceso n8n**: `http://192.168.1.100:5678` (user: admin / pass: n8n_lab_2026)<br>**Mock API**: Usar `https://httpbin.org/post` o `https://webhook.site/#!/view/<uuid>`<br>**Credenciales n8n**: Crear "HTTP Header Auth" genérica para labs |
-| **Lab 2.2** Condiciones y rutas | **Webhook testing**: `curl -X POST http://192.168.1.100:5678/webhook/lab22 -H "Content-Type: application/json" -d '{"priority":"critical"}'` |
+| **Lab 2.1** Workflow solicitud técnica | **Acceso n8n**: `http://<IP_DE_TU_SERVIDOR>/n8n/` (user: admin / pass: n8n_lab_2026)<br>**Mock API**: Usar `https://httpbin.org/post` o `https://webhook.site/#!/view/<uuid>`<br>**Credenciales n8n**: Crear "HTTP Header Auth" genérica para labs |
+| **Lab 2.2** Condiciones y rutas | **Webhook testing**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/lab22 -H "Content-Type: application/json" -d '{"priority":"critical"}'` |
 | **Lab 2.3** Debugging errores | **Execution Log**: Ver en UI n8n → Executions<br>**Re-run**: Botón "Re-run" en ejecución fallida<br>**Pin Data**: Click 📌 en output para fijar datos de test |
 
 #### Credenciales de Laboratorio n8n (Pre-crear)
@@ -446,8 +448,8 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 3.1** Webhook alerta simulada | **Endpoint real**: `http://192.168.1.100:5678/webhook/alertas/monitoring`<br>**Test**: `curl -X POST http://192.168.1.100:5678/webhook/alertas/monitoring -H "Content-Type: application/json" -H "X-Webhook-Token: lab-token-2026" -d @alert-sample.json` |
-| **Lab 3.2** Consultar API + enriquecer | **API Mock**: `https://httpbin.org/get` o `https://jsonplaceholder.typicode.com/users/1`<br>**CMDB Mock**: Crear workflow n8n separado que actúe como "CMDB API" en `http://192.168.1.100:5678/webhook/cmdb` |
+| **Lab 3.1** Webhook alerta simulada | **Endpoint real**: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring`<br>**Test**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring -H "Content-Type: application/json" -H "X-Webhook-Token: lab-token-2026" -d @alert-sample.json` |
+| **Lab 3.2** Consultar API + enriquecer | **API Mock**: `https://httpbin.org/get` o `https://jsonplaceholder.typicode.com/users/1`<br>**CMDB Mock**: Crear workflow n8n separado que actúe como "CMDB API" en `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb` |
 | **Lab 3.3** Respuesta estructurada + evidencias | **Response Node**: Configurar Webhook en modo "Response Node"<br>**Audit Log**: Escribir a archivo en volumen n8n `/home/node/.n8n/audit.log` via Function node |
 
 #### alert-sample.json (Crear para labs)
@@ -474,7 +476,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 20.04 |
 |--------------|-------------------------|
-| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://192.168.1.100:8080`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chat Assistant"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
+| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://<IP_DE_TU_SERVIDOR>/dify/`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chat Assistant"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
 | **Lab 4.2** Prompts con objetivo/contexto/restricciones | **System Prompt**: Copiar plantilla del módulo 4<br>**Variables**: Definir en Start node: `alert_json`, `cmdb_data`, `runbook_summary` |
 | **Lab 4.3** Comparar resultados | **Testing**: Usar "Debug & Preview" panel en Dify<br>**Documentar**: Capturas de pantalla + tabla comparativa en doc compartido |
 
@@ -489,7 +491,7 @@ http {
 # Opción B: Ollama Local (GRATIS, sin API Key, requiere GPU/CPU)
 # 1. En servidor lab: docker run -d --name ollama -p 11434:11434 -v ollama_data:/root/.ollama ollama/ollama:latest
 # 2. docker exec -it ollama ollama pull llama3.1:8b
-# 3. En Dify → Model Provider → Ollama → Base URL: http://192.168.1.100:11434
+# 3. En Dify → Model Provider → Ollama → Base URL: http://<IP_DE_TU_SERVIDOR>:11434
 # 4. Seleccionar modelo: llama3.1:8b
 ```
 
@@ -520,9 +522,9 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 6.1** Conectar n8n ↔ Dify | **Dify Workflow API**: `http://192.168.1.100:8080/v1/workflows/run`<br>**Auth**: Header `Authorization: Bearer <DIFY_APP_API_KEY>`<br>**n8n HTTP Request**: POST a Dify con JSON input → Parse output JSON |
+| **Lab 6.1** Conectar n8n ↔ Dify | **Dify Workflow API**: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`<br>**Auth**: Header `Authorization: Bearer <DIFY_APP_API_KEY>`<br>**n8n HTTP Request**: POST a Dify con JSON input → Parse output JSON |
 | **Lab 6.2** Automatización clasifica + propone acción | **Dify Agent**: Crear Agent con tools (HTTP Request a n8n webhook)<br>**n8n**: Workflow "Executor" que recibe action_type + params → ejecuta acción real |
-| **Lab 6.3** Aprobación humana antes de ejecutar | **n8n Wait Node**: Webhook URL `http://192.168.1.100:5678/webhook/approval/<execution_id>`<br>**Simular aprobación**: `curl -X POST http://192.168.1.100:5678/webhook/approval/abc123 -d '{"approved":true}'` |
+| **Lab 6.3** Aprobación humana antes de ejecutar | **n8n Wait Node**: Webhook URL `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/<execution_id>`<br>**Simular aprobación**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/approval/abc123 -d '{"approved":true}'` |
 
 #### Dify App API Key (Obtener)
 
@@ -557,7 +559,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 9.1** Prototipo integrado Dify + n8n | **Arquitectura completa**: Ver diagrama en módulo 9<br>**Componentes**:<br>1. n8n Webhook: `http://192.168.1.100:5678/webhook/alert-processor`<br>2. n8n Enrichment: CMDB mock + Deployment mock<br>3. Dify Workflow: `http://192.168.1.100:8080/v1/workflows/run`<br>4. n8n Decision/Execution: IF → Actions → Approval → Audit<br>5. Notificaciones: Slack webhook.site |
+| **Lab 9.1** Prototipo integrado Dify + n8n | **Arquitectura completa**: Ver diagrama en módulo 9<br>**Componentes**:<br>1. n8n Webhook: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alert-processor`<br>2. n8n Enrichment: CMDB mock + Deployment mock<br>3. Dify Workflow: `http://<IP_DE_TU_SERVIDOR>/dify/v1/workflows/run`<br>4. n8n Decision/Execution: IF → Actions → Approval → Audit<br>5. Notificaciones: Slack webhook.site |
 | **Lab 9.2** Validar, presentar riesgos, siguientes pasos | **Test cases**:<br>- Alerta P1 crítica prod → Escalado PagerDuty<br>- Alerta P3 warning → Ticket Jira<br>- Alerta ruido → Auto-close + log<br>- Fallo Dify → Fallback n8n (ticket genérico)<br>- Fallo n8n action → Alert on-call<br>**Presentación**: 5 min por grupo + 5 min Q&A |
 
 ---
@@ -575,7 +577,7 @@ docker compose -f docker-compose.lab.yml restart n8n
 docker compose -f docker-compose.lab.yml restart dify-api dify-worker
 
 # Backup n8n workflows (export manual via UI o API)
-curl -X GET http://192.168.1.100:5678/api/v1/workflows \
+curl -X GET http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows \
   -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
   > n8n-workflows-backup-$(date +%Y%m%d).json
 
@@ -605,12 +607,12 @@ docker compose -f docker-compose.lab.yml down -v
 
 | Servicio | URL | Credenciales |
 |----------|-----|--------------|
-| **Documentación Curso** | http://192.168.1.100:8001 | Pública |
-| **n8n** | http://192.168.1.100:5678 | admin / n8n_lab_2026 |
-| **Dify** | http://192.168.1.100:8080 | Registro inicial |
-| **n8n Webhook Base** | http://192.168.1.100:5678/webhook/ | - |
-| **Dify API Base** | http://192.168.1.100:8080/v1/ | Bearer <APP_API_KEY> |
+| **Documentación Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
+| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>/dify/` | Registro inicial |
+| **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
+| **Dify API Base** | `http://<IP_DE_TU_SERVIDOR>/dify/v1/` | Bearer <APP_API_KEY> |
 | **Mock HTTPBin** | https://httpbin.org | - |
 | **Mock Webhook.site** | https://webhook.site | - |
 
-> ⚠️ **IMPORTANTE**: Reemplazar `192.168.1.100` por la **IP real del servidor de laboratorio** en todos los archivos de configuración y documentación distribuida a alumnos.
+> ⚠️ **IMPORTANTE**: Reemplazar `<IP_DE_TU_SERVIDOR>` por la **IP real del servidor de laboratorio** en todos los archivos de configuración y documentación distribuida a alumnos.

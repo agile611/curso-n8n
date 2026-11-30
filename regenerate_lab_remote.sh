@@ -178,8 +178,8 @@ for i in {1..60}; do
     if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:5001/console/api/setup" 2>/dev/null; then
         log_success "Dify initialization detected - setup in progress or complete"
         sleep 5
-        # Verify Dify is fully up by checking a stable endpoint
-        if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:5001/console/api/system-features" 2>/dev/null; then
+        # Verify Dify is fully up by checking a stable endpoint via nginx proxy
+        if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP/dify/console/api/system-features" 2>/dev/null; then
             log_success "Dify is fully initialized!"
             break
         fi
@@ -220,11 +220,11 @@ log_info "Step 13: Testing endpoints..."
 sleep 10  # Give services more time to fully start
 
 # Use array of "url|name" to avoid colon parsing issues with http://
-# Dify accessed directly on port 8080 (bypassing nginx)
+# All services accessed via nginx proxy on port 80
 ENDPOINTS=(
     "http://$LOCAL_IP/health|Nginx Health"
     "http://$LOCAL_IP/n8n/healthz|n8n Health"
-    "http://$LOCAL_IP:8080|Dify Web (direct)"
+    "http://$LOCAL_IP/dify/|Dify Web (via nginx)"
     "http://$LOCAL_IP/docs/|Documentation"
 )
 
@@ -242,7 +242,7 @@ echo ""
 log_success "=== Lab Environment Regeneration Complete ==="
 log_info "Access points (detected IP: $LOCAL_IP):"
 log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / n8n_lab_2026)"
-log_info "  - Dify:      http://$LOCAL_IP:8080 (direct, bypassing nginx)"
+log_info "  - Dify:      http://$LOCAL_IP/dify/ (via nginx proxy)"
 log_info "  - Docs:      http://$LOCAL_IP/docs/"
 log_info "  - Nginx:     http://$LOCAL_IP/health"
 echo ""

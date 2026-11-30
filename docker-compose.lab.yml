@@ -108,12 +108,12 @@ services:
       
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      # API URL: URL externa accesible desde el navegador (puerto 5001 expuesto)
-      CONSOLE_API_URL: "http://${LAB_HOST:-130.117.95.60}:5001"
-      # CONSOLE_WEB_URL: URL pública directa al web UI (puerto 8080)
-      CONSOLE_WEB_URL: "http://${LAB_HOST:-130.117.95.60}:8080"
-      SERVICE_API_URL: "http://${LAB_HOST:-130.117.95.60}:5001/v1"
-      FILES_URL: "http://${LAB_HOST:-130.117.95.60}:5001/v1/files"
+      # API URL: URL interna para comunicación entre servicios
+      CONSOLE_API_URL: "http://dify-api:5001"
+      # CONSOLE_WEB_URL: URL interna para web UI
+      CONSOLE_WEB_URL: "http://dify-web:3000"
+      SERVICE_API_URL: "http://dify-api:5001/v1"
+      FILES_URL: "http://dify-api:5001/v1/files"
       
       # Plugin Daemon
       PLUGIN_DAEMON_URL: "http://dify-plugin-daemon:5003"
@@ -126,8 +126,7 @@ services:
       # OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       # AZURE_OPENAI_API_KEY: "${AZURE_OPENAI_API_KEY:-}"
       # OLLAMA_BASE_URL: "http://ollama:11434"
-    ports:
-      - "5001:5001"
+    # No exponer puerto 5001 directamente - usar nginx proxy
     volumes:
       - dify_storage:/var/lib/dify/storage
     depends_on:
@@ -141,16 +140,16 @@ services:
   dify-web:
     image: langgenius/dify-web:latest
     environment:
-      # API URL: URL externa accesible desde el navegador (puerto 5001)
-      CONSOLE_API_URL: "http://${LAB_HOST:-130.117.95.60}:5001"
-      # CONSOLE_WEB_URL: URL pública directa al web UI (puerto 8080)
-      CONSOLE_WEB_URL: "http://${LAB_HOST:-130.117.95.60}:8080"
-      # BASE_PATH vacío porque ya no está bajo subpath /dify
-      NEXT_PUBLIC_BASE_PATH: ""
+      # API URL: usar ruta relativa a través de nginx proxy (/dify/console/api/)
+      # Esto hace que funcione desde cualquier IP sin hardcodear
+      CONSOLE_API_URL: ""
+      # CONSOLE_WEB_URL: URL pública a través de nginx (/dify/)
+      CONSOLE_WEB_URL: ""
+      # BASE_PATH para subpath /dify/
+      NEXT_PUBLIC_BASE_PATH: "/dify"
       # Increase Node.js memory limit to prevent OOM
       NODE_OPTIONS: "--max-old-space-size=6144"
-    ports:
-      - "8080:3000"
+    # No exponer puerto 8080 directamente - usar nginx proxy
     depends_on:
       - dify-api
     networks:

@@ -346,7 +346,7 @@ details: {{ JSON.stringify($json.details) }}
 3. **Save** → **Activate** (toggle Active ON)
 4. Test:
 ```bash
-curl -X POST http://192.168.1.100:5678/webhook/lab21/request \
+curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/lab21/request \
   -H "Content-Type: application/json" \
   -d @~/curso-n8n/request-sample.json
 ```

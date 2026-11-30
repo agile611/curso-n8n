@@ -1,6 +1,6 @@
 # Quick Reference Card - Curso n8n + Dify
 
-> **Entorno Lab**: Ubuntu 24.04 | **IP real**: `<IP_DE_TU_SERVIDOR>` (ej. `192.168.1.100`) | Configurada en `.env.lab` como `LAB_HOST`
+> **Entorno Lab**: Ubuntu 24.04 | **IP real**: `<IP_DE_TU_SERVIDOR>` | Configurada en `.env.lab` como `LAB_HOST`
 
 ---
 
@@ -16,7 +16,7 @@
 
 > ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>/dify/` el navegador termina en `http://<IP_DE_TU_SERVIDOR>/signin?redirect_url=%2F` si no hay sesión iniciada. Completa el Setup Wizard en `/dify/install` (ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md)). No debe aparecer ningún bucle `redirect_url=redirect_url=...`.
 
-> 💡 **IP del servidor**: Configurada en `.env.lab` como `LAB_HOST=<IP_DE_TU_SERVIDOR>` (ej. `192.168.1.100`). nginx usa `envsubst` para sustituir `${LAB_HOST}` en la configuración.
+> 💡 **IP del servidor**: Configurada en `.env.lab` como `LAB_HOST=<IP_DE_TU_SERVIDOR>`. nginx usa `envsubst` para sustituir `${LAB_HOST}` en la configuración.
 
 ---
 
@@ -39,7 +39,7 @@ docker compose -f docker-compose.lab.yml restart n8n
 
 # Backup workflows n8n
 curl -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
-  http://<IP_DE_TU_SERVIDOR>:5678/api/v1/workflows > backup-$(date +%Y%m%d).json
+  http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows > backup-$(date +%Y%m%d).json
 
 # Limpiar todo
 docker compose -f docker-compose.lab.yml down -v
@@ -230,4 +230,4 @@ curso-n8n/
 
 ---
 
-> **Tip**: Guarda esta hoja como favorito en tu navegador. Reemplaza `192.168.1.100` por la IP real de tu lab.
+> **Tip**: Guarda esta hoja como favorito en tu navegador. Reemplaza `<IP_DE_TU_SERVIDOR>` por la IP real de tu lab.

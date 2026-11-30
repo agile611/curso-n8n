@@ -261,7 +261,7 @@ received_at: {{ $now.toISOString() }}
 - **False** → Respond to Webhook (400): `{ "error": "Invalid payload", "missing": ["alertname", "instance", "severity"] }`
 
 #### 3. HTTP Request → CMDB Mock
-- **HTTP Request** → URL: `http://192.168.1.100:5678/webhook/cmdb`
+- **HTTP Request** → URL: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb`
 - Method: `POST`
 - Body:
 ```json
