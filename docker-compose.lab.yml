@@ -1,7 +1,7 @@
 services:
   # Base de datos compartida
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
     environment:
       POSTGRES_DB: n8n
       POSTGRES_USER: n8n
