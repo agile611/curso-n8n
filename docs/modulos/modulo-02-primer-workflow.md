@@ -76,7 +76,7 @@ Al finalizar, los participantes podrán:
 | `severity_norm` | `{{ $json.severity.toLowerCase() }}` | Normaliza |
 | `is_critical` | `{{ $json.severity === 'critical' }}` | Boolean para IF |
 | `env` | `{{ $json.instance.startsWith('prod') ? 'production' : 'non-prod' }}` | Lógica condicional |
-| `timestamp_iso` | `{{ $now.toISOString() }}` | Timestamp ejecución |
+| `timestamp_iso` | `{{ $now.toLocal()åå }}` | Timestamp ejecución |
 
 ---
 
@@ -224,10 +224,10 @@ system_norm: {{ $json.system.toLowerCase().trim() }}
 priority_norm: {{ $json.priority?.toLowerCase() ?? 'medium' }}
 
 // timestamp: ahora
-received_at: {{ $now.toISOString() }}
+received_at: {{ $now.toLocal() }}
 
 // request_id: único
-request_id: {{ $randomString(12) }}
+request_id: {{ Math.floor(Math.random() * 100) }}
 ```
 
 #### 4. Nodo 3: IF - Validar
