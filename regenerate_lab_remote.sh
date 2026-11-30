@@ -86,10 +86,10 @@ fi
 
 log_success "Repository ready at $REMOTE_DIR"
 
-# Step 3: Create .env.lab file with production values
+# Step 3: Create .env.lab file with detected IP
 log_info "Step 3: Creating environment file..."
-cat > "$REMOTE_DIR/$ENV_FILE" << 'ENV_EOF'
-LAB_HOST=130.117.95.60
+cat > "$REMOTE_DIR/$ENV_FILE" << ENV_EOF
+LAB_HOST=$LOCAL_IP
 POSTGRES_PASSWORD=n8n_lab_2026
 REDIS_PASSWORD=redis_lab_2026
 N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
@@ -98,7 +98,7 @@ DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
 ENV_EOF
 
 chmod 600 "$REMOTE_DIR/$ENV_FILE"
-log_success "Environment file created"
+log_success "Environment file created with LAB_HOST=$LOCAL_IP"
 
 # Step 4: Ensure init-multiple-dbs.sh is executable
 log_info "Step 4: Setting up database initialization script..."
@@ -173,12 +173,11 @@ log_info "Step 10: Waiting for Dify initialization..."
 log_info "Dify setup may take 60-120 seconds. Please be patient..."
 
 for i in {1..60}; do
-    # Check if Dify API is responding (setup may return 200 or 201 during init)
-    # Use direct port 5001 since Dify is no longer behind nginx
-    if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:5001/console/api/setup" 2>/dev/null; then
+    # Check Dify web UI on port 8080 (direct, IP-independent)
+    if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/setup" 2>/dev/null; then
         log_success "Dify initialization detected - setup in progress or complete"
         sleep 5
-        # Verify Dify is fully up by checking a stable endpoint directly on port 8080
+        # Verify Dify is fully up by checking a stable endpoint
         if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/system-features" 2>/dev/null; then
             log_success "Dify is fully initialized!"
             break
@@ -204,16 +203,6 @@ for service in "${SERVICES[@]}"; do
     echo "--- $service ---"
     docker compose -f "$COMPOSE_FILE" logs --tail=20 "$service" 2>/dev/null || true
 done
-
-# Detect the lab server IP (130.117.95.0/24 range)
-LOCAL_IP=$(ip -4 addr show scope global | awk '/130\.117\.95\./ {print $2}' | cut -d/ -f1 | head -1)
-if [[ -z "$LOCAL_IP" ]]; then
-    # Fallback to any global IP
-    LOCAL_IP=$(hostname -I | awk '{print $1}')
-fi
-if [[ -z "$LOCAL_IP" ]]; then
-    LOCAL_IP=$(ip route get 1.1.1.1 | awk '{print $7; exit}')
-fi
 
 # Step 13: Test endpoints
 log_info "Step 13: Testing endpoints..."
