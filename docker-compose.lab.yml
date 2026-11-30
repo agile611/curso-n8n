@@ -202,7 +202,7 @@ services:
 
   # Plugin Daemon for Dify plugins
   dify-plugin-daemon:
-    image: langgenius/dify-plugin-daemon:1.2.0
+    image: langgenius/dify-plugin-daemon:main-local
     environment:
       # Database
       DB_TYPE: "postgresql"
