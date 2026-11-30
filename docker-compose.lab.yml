@@ -163,7 +163,7 @@ services:
 
   # Nginx proxy for Dify (port 8080) - routes web UI and API to correct services
   dify-nginx:
-    image: nginx:alpine
+    image: nginx:latest
     ports:
       - "8080:8080"
     volumes:
@@ -268,7 +268,7 @@ services:
 
   # Nginx reverse proxy (opcional, para producción)
   nginx:
-    image: nginx:alpine
+    image: nginx:latest
     ports:
       - "80:80"
       - "443:443"
