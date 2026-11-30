@@ -3,10 +3,13 @@
 
 set -e
 
+# Use postgres superuser for initialization (not POSTGRES_USER which is n8n)
+export PGUSER=postgres
+
 function create_user_and_database() {
     local database=$1
     echo "Checking/creating user and database '$database'"
-    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
+    psql -v ON_ERROR_STOP=1 <<-EOSQL
         -- Create user if not exists
         DO \$\$
         BEGIN
