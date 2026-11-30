@@ -192,6 +192,11 @@ services:
       REDIS_DB: "0"
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
       PLUGIN_DAEMON_URL: "http://dify-plugin-daemon:5003"
+      # Storage configuration for worker
+      STORAGE_TYPE: "local"
+      LOCAL_STORAGE_PATH: "/var/lib/dify/storage"
+    volumes:
+      - dify_storage:/var/lib/dify/storage
     depends_on:
       postgres:
         condition: service_healthy
