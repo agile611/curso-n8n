@@ -257,12 +257,8 @@ services:
   # Mock plugin daemon on port 5002 to prevent 500 errors (Dify hardcoded fallback)
   dify-plugin-mock:
     image: python:3.12-alpine
-    command: >
-      sh -c "python3 -m http.server 5002 --bind 0.0.0.0"
-    ports:
-      - "5002:5002"
-    networks:
-      - lab_net
+    command: python3 -m http.server 5002 --bind 0.0.0.0
+    network_mode: "service:dify-api"
 
   # Documentación del curso (MkDocs)
   docs:
