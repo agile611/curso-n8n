@@ -9,9 +9,9 @@
 | Servicio | URL | Credenciales |
 |----------|-----|--------------|
 | **Docs Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
-| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `n8n_lab_2026` |
+| **n8n** | `http://<IP_DE_TU_SERVIDOR>:5678/` | `admin` / `n8n_lab_2026` |
 | **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | `admin@lab.local` / `dify_lab_2026` |
-| **n8n Webhooks** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
+| **n8n Webhooks** | `http://<IP_DE_TU_SERVIDOR>:5678/webhook/` | - |
 | **Dify API** | `http://<IP_DE_TU_SERVIDOR>:8080/console/api/` | `Bearer <APP_API_KEY>` |
 
 > ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` el navegador termina en `http://<IP_DE_TU_SERVIDOR>:8080/signin?redirect_url=%2F` si no hay sesión iniciada. Completa el Setup Wizard en `/install` (ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md)). No debe aparecer ningún bucle `redirect_url=redirect_url=...`.
@@ -39,7 +39,7 @@ docker compose -f docker-compose.lab.yml restart n8n
 
 # Backup workflows n8n
 curl -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
-  http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows > backup-$(date +%Y%m%d).json
+  http://<IP_DE_TU_SERVIDOR>:5678/api/v1/workflows > backup-$(date +%Y%m%d).json
 
 # Limpiar todo
 docker compose -f docker-compose.lab.yml down -v

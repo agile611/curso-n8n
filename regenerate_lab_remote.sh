@@ -38,6 +38,15 @@ if ! docker compose version &>/dev/null; then
 fi
 log_success "Docker and Docker Compose are available"
 
+# Check if lab is already deployed (docker compose up has been run)
+log_info "Checking existing deployment..."
+if docker compose -f "$COMPOSE_FILE" ps 2>/dev/null | grep -q "Up"; then
+    log_info "Existing deployment found. Running full regeneration..."
+    # Stop and clean existing deployment
+    docker compose -f "$COMPOSE_FILE" down -v --remove-orphans 2>/dev/null || true
+    docker volume ls -q --filter "label=com.docker.compose.project=curso-n8n" | xargs -r docker volume rm 2>/dev/null || true
+fi
+
 # Verify user is in docker group
 if ! groups | grep -q docker; then
     log_warn "User '$(whoami)' is not in 'docker' group. Docker commands may fail."
