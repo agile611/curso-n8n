@@ -24,6 +24,7 @@ REPO_DIR="/home/curso/curso-n8n"
 
 # Machine IPs with hostnames
 MACHINES=(
+    "130.117.95.60 n8n00"
     "130.117.95.61 n8n01"
     "130.117.95.62 n8n02"
     "130.117.95.63 n8n03"
