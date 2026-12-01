@@ -26,5 +26,11 @@ sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin 
 sudo curl -L "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose && \
     sudo chmod +x /usr/local/bin/docker-compose
 
-# Add vagrant user to docker group
-sudo usermod -aG docker curso && newgrp docker
+# Add user to docker group and start docker service
+sudo usermod -aG docker $USER
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Use sg to run docker commands with new group immediately
+sg docker -c "docker version"
+sg docker -c "docker compose version"
