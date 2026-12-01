@@ -62,7 +62,9 @@ fi
 if [[ -z "$LOCAL_IP" ]]; then
     LOCAL_IP=$(ip route get 1.1.1.1 | awk '{print $7; exit}')
 fi
+DIFY_HOST="${DIFY_HOST:-$LOCAL_IP}"
 log_info "Detected lab IP: $LOCAL_IP"
+log_info "Dify browser/API host: $DIFY_HOST"
 
 # Step 1: Clean up existing deployment (based on docker-compose.lab.yml)
 log_info "Step 1: Cleaning up existing deployment..."
@@ -99,6 +101,7 @@ log_success "Repository ready at $REMOTE_DIR"
 log_info "Step 3: Creating environment file..."
 cat > "$REMOTE_DIR/$ENV_FILE" << ENV_EOF
 LAB_HOST=$LOCAL_IP
+DIFY_HOST=$DIFY_HOST
 POSTGRES_PASSWORD=n8n_lab_2026
 REDIS_PASSWORD=redis_lab_2026
 N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
@@ -117,7 +120,7 @@ log_success "Database init script ready"
 # Step 5: Pull latest Docker images
 log_info "Step 5: Pulling latest Docker images..."
 cd "$REMOTE_DIR"
-docker compose -f "$COMPOSE_FILE" pull
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull
 log_success "Images pulled"
 
 # Step 6: Start core services (postgres, redis) first and wait for health
@@ -128,8 +131,8 @@ docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d postgres redis
 # Wait for postgres and redis to be healthy
 log_info "Waiting for postgres and redis to be healthy..."
 for i in {1..60}; do
-    if docker compose -f "$COMPOSE_FILE" ps postgres | grep -q "healthy" && \
-       docker compose -f "$COMPOSE_FILE" ps redis | grep -q "healthy"; then
+    if docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps postgres | grep -q "healthy" && \
+       docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps redis | grep -q "healthy"; then
         log_success "Postgres and Redis are healthy"
         break
     fi
@@ -142,7 +145,7 @@ done
 
 # Step 7: Start remaining services individually to avoid postgres restart
 log_info "Step 7: Starting remaining services individually..."
-for service in n8n dify-api dify-web dify-worker docs nginx dify-nginx; do
+for service in n8n dify-plugin-daemon weaviate dify-api dify-worker dify-web docs nginx; do
     log_info "Starting $service..."
     docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d "$service"
     sleep 3
@@ -152,21 +155,25 @@ done
 log_info "Step 8: Running Dify database migrations..."
 sleep 15  # Wait for PostgreSQL to be fully ready
 
+# The reset above creates a fresh Dify database; workspace keys are generated during setup.
+# Do not reset the key pair here, since that invalidates saved model credentials.
 # Dify requires --entrypoint="" to override the default gunicorn entrypoint
 log_info "Running: docker compose run --rm --entrypoint=\"\" dify-api python -m flask db upgrade"
-docker compose -f "$COMPOSE_FILE" run --rm --entrypoint="" dify-api python -m flask db upgrade || \
-log_warn "Migration failed or already applied - continuing..."
+if ! docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" run --rm --entrypoint="" dify-api python -m flask db upgrade; then
+    log_error "Dify database migration failed"
+    exit 1
+fi
 
 # Step 9: Wait for services to be healthy
 log_info "Step 9: Waiting for services to become healthy..."
 sleep 10
 
 # Check service health (services from docker-compose.lab.yml)
-SERVICES=("postgres" "redis" "n8n" "dify-api" "dify-web" "dify-worker" "docs" "nginx" "dify-nginx")
+SERVICES=("postgres" "redis" "n8n" "dify-plugin-daemon" "weaviate" "dify-api" "dify-web" "dify-worker" "docs" "nginx")
 for service in "${SERVICES[@]}"; do
     log_info "Checking $service..."
     for i in {1..60}; do
-        if docker compose -f "$COMPOSE_FILE" ps "$service" | grep -q "healthy\|Up"; then
+        if docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps "$service" | grep -q "healthy\|Up"; then
             log_success "$service is running"
             break
         fi
@@ -182,9 +189,9 @@ log_info "Step 10: Waiting for Dify initialization..."
 log_info "Dify setup may take 60-120 seconds. Please be patient..."
 
 for i in {1..60}; do
-    # Check Dify web UI on port 8080 (direct, IP-independent)
-    # Use /console/api/init which returns JSON when Dify is ready
-    if curl -sf -o /dev/null --max-time 5 "http://$LOCAL_IP:8080/console/api/init" 2>/dev/null; then
+    # Dify is served directly on port 8080; the API is direct on port 5001.
+    if curl -sf -o /dev/null --max-time 5 "http://$DIFY_HOST:5001/health" 2>/dev/null && \
+        curl -sf -o /dev/null --max-time 5 "http://$DIFY_HOST:8080/signin" 2>/dev/null; then
         log_success "Dify is fully initialized!"
         break
     fi
@@ -200,13 +207,13 @@ cd "$REMOTE_DIR"
 
 echo ""
 log_info "=== Service Status ==="
-docker compose -f "$COMPOSE_FILE" ps
+docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps
 
 echo ""
 log_info "=== Service Logs (last 20 lines each) ==="
 for service in "${SERVICES[@]}"; do
     echo "--- $service ---"
-    docker compose -f "$COMPOSE_FILE" logs --tail=20 "$service" 2>/dev/null || true
+    docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" logs --tail=20 "$service" 2>/dev/null || true
 done
 
 # Step 13: Test endpoints
@@ -218,7 +225,8 @@ sleep 10  # Give services more time to fully start
 ENDPOINTS=(
     "http://$LOCAL_IP/health|Nginx Health"
     "http://$LOCAL_IP/n8n/healthz|n8n Health"
-    "http://$LOCAL_IP:8080/|Dify Web (direct port 8080)"
+    "http://$DIFY_HOST:8080/signin|Dify Web (direct port 8080)"
+    "http://$DIFY_HOST:5001/health|Dify API (direct port 5001)"
     "http://$LOCAL_IP/docs/|Documentation"
 )
 
@@ -236,7 +244,8 @@ echo ""
 log_success "=== Lab Environment Regeneration Complete ==="
 log_info "Access points (detected IP: $LOCAL_IP):"
 log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / n8n_lab_2026)"
-log_info "  - Dify:      http://$LOCAL_IP:8080/ (direct, IP-independent)"
+log_info "  - Dify:      http://$DIFY_HOST:8080/ (direct, no Nginx proxy)"
+log_info "  - Dify API:  http://$DIFY_HOST:5001/ (direct)"
 log_info "  - Docs:      http://$LOCAL_IP/docs/"
 log_info "  - Nginx:     http://$LOCAL_IP/health"
 echo ""
