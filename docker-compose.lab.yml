@@ -158,6 +158,9 @@ services:
       DB_USERNAME: "n8n"
       DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
       DB_DATABASE: "dify"
+      VECTOR_STORE: "weaviate"
+      WEAVIATE_ENDPOINT: "http://weaviate:8080"
+      WEAVIATE_API_KEY: "${WEAVIATE_API_KEY:-WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih}"
       
       # Redis
       REDIS_HOST: "redis"
@@ -191,6 +194,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      weaviate:
+        condition: service_started
     networks:
       - lab_net
 
@@ -228,6 +233,9 @@ services:
       DB_USERNAME: "n8n"
       DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
       DB_DATABASE: "dify"
+      VECTOR_STORE: "weaviate"
+      WEAVIATE_ENDPOINT: "http://weaviate:8080"
+      WEAVIATE_API_KEY: "${WEAVIATE_API_KEY:-WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih}"
       REDIS_HOST: "redis"
       REDIS_PORT: "6379"
       REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
@@ -246,6 +254,26 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      weaviate:
+        condition: service_started
+    networks:
+      - lab_net
+
+  weaviate:
+    image: semitechnologies/weaviate:1.19.0
+    environment:
+      PERSISTENCE_DATA_PATH: "/var/lib/weaviate"
+      QUERY_DEFAULTS_LIMIT: "25"
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      DEFAULT_VECTORIZER_MODULE: "none"
+      CLUSTER_HOSTNAME: "node1"
+      AUTHENTICATION_APIKEY_ENABLED: "true"
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: "${WEAVIATE_API_KEY:-WVF5YThaHlkYwhGUSmCRgsX3tD5ngdN8pkih}"
+      AUTHENTICATION_APIKEY_USERS: "hello@dify.ai"
+      AUTHORIZATION_ADMINLIST_ENABLED: "true"
+      AUTHORIZATION_ADMINLIST_USERS: "hello@dify.ai"
+    volumes:
+      - weaviate_data:/var/lib/weaviate
     networks:
       - lab_net
 
@@ -327,6 +355,7 @@ volumes:
   n8n_data:
   dify_storage:
   dify_plugin_storage:
+  weaviate_data:
 
 networks:
   lab_net:
