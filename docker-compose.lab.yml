@@ -254,6 +254,35 @@ services:
 #    networks:
 #      - lab_net
 
+  # Mock plugin daemon on port 5002 to prevent 500 errors (Dify hardcoded fallback)
+  dify-plugin-mock:
+    image: python:3.12-alpine
+    command: >
+      sh -c "cat > /mock_server.py << 'EOF'
+import http.server
+import socketserver
+
+class MockHandler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(503)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+    def do_POST(self):
+        self.send_response(503)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+    def log_message(self, format, *args):
+        pass
+
+with socketserver.TCPServer(('0.0.0.0', 5002), MockHandler) as httpd:
+    httpd.serve_forever()
+EOF
+python3 /mock_server.py"
+    ports:
+      - "5002:5002"
+    networks:
+      - lab_net
+
   # Documentación del curso (MkDocs)
   docs:
     image: python:3.12-alpine
