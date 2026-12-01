@@ -108,12 +108,12 @@ Al finalizar, los participantes podrán:
 │  │   App / Agent   │     │   (Secure)      │     │   (Execution)       │    │
 │  └─────────────────┘     └─────────────────┘     └─────────────────────┘    │
 │       │                        │                        │                   │
-│       │ 1. Usuario pide:      │ 2. Valida:              │ 3. Ejecuta:       │
-│       │ "Reinicia payment-api"│ - Auth token            │ - kubectl rollout │
-│       │                       │ - Params schema         │   restart         │
-│       │                       │ - Approval check        │ - Wait ready      │
-│       │                       │ - Rate limit            │ - Verify health   │
-│       │                       │                         │                   │
+│       │ 1. Usuario pide:       │ 2. Valida:             │ 3. Ejecuta:       │
+│       │ "Reinicia payment-api" │ - Auth token           │ - kubectl rollout │
+│       │                        │ - Params schema        │   restart         │
+│       │                        │ - Approval check       │ - Wait ready      │
+│       │                        │ - Rate limit           │ - Verify health   │
+│       │                        │                        │                   │
 │       ▼                        ▼                        ▼                   │
 │  4. Responde:             5. Callback:              6. Audit:               │
 │  "Ejecutando...           n8n → Dify Webhook        Log completo            │
