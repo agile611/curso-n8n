@@ -56,11 +56,57 @@ run_on_machine() {
         -o ConnectTimeout=10 "$USER@$ip" "$cmd"
 }
 
+# Function to check if endpoints are already responding
+check_endpoints() {
+    local ip=$1
+    
+    # Check all 4 endpoints
+    local n8n_ok=false
+    local dify_ok=false
+    local docs_ok=false
+    local nginx_ok=false
+    
+    if curl -sf -o /dev/null --max-time 10 "http://$ip:5678/healthz" 2>/dev/null; then
+        n8n_ok=true
+    fi
+    
+    if curl -sf -o /dev/null --max-time 10 "http://$ip:8080/" 2>/dev/null; then
+        dify_ok=true
+    fi
+    
+    if curl -sf -o /dev/null --max-time 10 "http://$ip/docs/" 2>/dev/null; then
+        docs_ok=true
+    fi
+    
+    if curl -sf -o /dev/null --max-time 10 "http://$ip/health" 2>/dev/null; then
+        nginx_ok=true
+    fi
+    
+    if [ "$n8n_ok" = true ] && [ "$dify_ok" = true ] && [ "$docs_ok" = true ] && [ "$nginx_ok" = true ]; then
+        return 0  # All endpoints responding
+    else
+        return 1  # Some endpoints not responding
+    fi
+}
+
 # Function to deploy to a single machine
 deploy_machine() {
     local machine=$1
     local ip=$(echo $machine | awk '{print $1}')
     local hostname=$(echo $machine | awk '{print $2}')
+    
+    log_info "=== Checking $ip ($hostname) ==="
+    
+    # Check if endpoints are already responding
+    if check_endpoints "$ip"; then
+        log_success "All endpoints already responding on $ip ($hostname). Skipping deployment."
+        log_info "Access points:"
+        log_info "  - n8n:       http://$ip:5678/ (admin / n8n_lab_2026)"
+        log_info "  - Dify:      http://$ip:8080/ (direct, IP-independent)"
+        log_info "  - Docs:      http://$ip/docs/"
+        log_info "  - Nginx:     http://$ip/health"
+        return 0
+    fi
     
     log_info "=== Deploying to $ip ($hostname) ==="
     log_info "Access points after deployment:"
@@ -119,15 +165,15 @@ deploy_machine() {
 # Main execution
 log_info "Starting deployment to ${#MACHINES[@]} machines..."
 
-# Track results
-declare -A results
+# Track results using simple variables (bash 3.2 compatible)
+results=""
 
 for machine in "${MACHINES[@]}"; do
     ip=$(echo $machine | awk '{print $1}')
     if deploy_machine "$machine"; then
-        results[$ip]="SUCCESS"
+        results="${results}${ip}=SUCCESS;"
     else
-        results[$ip]="FAILED"
+        results="${results}${ip}=FAILED;"
     fi
 done
 
@@ -137,9 +183,10 @@ log_info "=== DEPLOYMENT SUMMARY ==="
 for machine in "${MACHINES[@]}"; do
     ip=$(echo $machine | awk '{print $1}')
     hostname=$(echo $machine | awk '{print $2}')
-    if [ "${results[$ip]}" = "SUCCESS" ]; then
-        log_success "$ip ($hostname): ${results[$ip]}"
+    # Extract result for this IP
+    if echo "$results" | grep -q "${ip}=SUCCESS"; then
+        log_success "$ip ($hostname): SUCCESS"
     else
-        log_error "$ip ($hostname): ${results[$ip]}"
+        log_error "$ip ($hostname): FAILED"
     fi
 done
