@@ -226,8 +226,9 @@ services:
 
   dify-worker:
     image: langgenius/dify-api:1.2.0
-    command: ["celery", "worker", "-A", "app.celery", "-Q", "default", "-c", "2"]
     environment:
+      MODE: "worker"
+      CELERY_WORKER_AMOUNT: "2"
       DB_TYPE: "postgresql"
       DB_HOST: "postgres"
       DB_PORT: "5432"
