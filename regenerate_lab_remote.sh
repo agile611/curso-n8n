@@ -53,14 +53,27 @@ if ! groups | grep -q docker; then
     log_warn "Run: sudo usermod -aG docker $(whoami) && newgrp docker"
 fi
 
-# Detect the lab server IP (130.117.95.0/24 range) early for use in health checks
-LOCAL_IP=$(ip -4 addr show scope global | awk '/130\.117\.95\./ {print $2}' | cut -d/ -f1 | head -1)
-if [[ -z "$LOCAL_IP" ]]; then
-    # Fallback to any global IP
-    LOCAL_IP=$(hostname -I | awk '{print $1}')
+# Prefer the server address used by the current SSH connection so generated URLs
+# match the host address the operator connected to.
+LOCAL_IP=""
+if [[ -n "${SSH_CONNECTION:-}" ]]; then
+    read -r _ _ SSH_SERVER_IP _ <<< "$SSH_CONNECTION"
+    if [[ "$SSH_SERVER_IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+        LOCAL_IP="$SSH_SERVER_IP"
+    fi
+fi
+if [[ -z "$LOCAL_IP" && -n "${LAB_HOST:-}" ]]; then
+    LOCAL_IP="$LAB_HOST"
 fi
 if [[ -z "$LOCAL_IP" ]]; then
-    LOCAL_IP=$(ip route get 1.1.1.1 | awk '{print $7; exit}')
+    LOCAL_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i=="src") {print $(i+1); exit}}')
+fi
+if [[ -z "$LOCAL_IP" ]]; then
+    LOCAL_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+fi
+if [[ -z "$LOCAL_IP" ]]; then
+    log_error "Could not detect the host IP. Set LAB_HOST before running this script."
+    exit 1
 fi
 DIFY_HOST="${DIFY_HOST:-$LOCAL_IP}"
 log_info "Detected lab IP: $LOCAL_IP"
