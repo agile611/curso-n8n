@@ -257,38 +257,7 @@ services:
   # Mock plugin daemon on port 5002 to prevent 500 errors (Dify hardcoded fallback)
   dify-plugin-mock:
     image: python:3.12-alpine
-    command: >
-      sh -c "cat > /mock_server.py << 'EOF'
-import json
-from http.server import HTTPServer, BaseHTTPRequestHandler
-
-class MockHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json')
-        self.end_headers()
-        if '/plugin/tasks' in self.path:
-            self.wfile.write(json.dumps({'tasks': []}).encode())
-        elif '/model-types' in self.path or '/model-providers' in self.path:
-            self.wfile.write(json.dumps({'data': []}).encode())
-        elif '/retrieval-setting' in self.path:
-            self.wfile.write(json.dumps({'retrieval_model': {}}).encode())
-        else:
-            self.wfile.write(json.dumps({}).encode())
-    
-    def do_POST(self):
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json')
-        self.end_headers()
-        self.wfile.write(json.dumps({'success': True}).encode())
-    
-    def log_message(self, format, *args):
-        pass
-
-server = HTTPServer(('0.0.0.0', 5002), MockHandler)
-server.serve_forever()
-EOF
-python3 /mock_server.py"
+    command: python3 -m http.server 5002 --bind 0.0.0.0
     network_mode: "service:dify-api"
 
   # Documentación del curso (MkDocs)
