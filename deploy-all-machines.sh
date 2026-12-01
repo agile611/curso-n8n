@@ -63,6 +63,12 @@ deploy_machine() {
     local hostname=$(echo $machine | awk '{print $2}')
     
     log_info "=== Deploying to $ip ($hostname) ==="
+    log_info "Access points after deployment:"
+    log_info "  - n8n:       http://$ip:5678/ (admin / n8n_lab_2026)"
+    log_info "  - Dify:      http://$ip:8080/ (direct, IP-independent)"
+    log_info "  - Docs:      http://$ip/docs/"
+    log_info "  - Nginx:     http://$ip/health"
+    echo ""
     
     # Check if repo exists, clone if not
     run_on_machine "$ip" "
