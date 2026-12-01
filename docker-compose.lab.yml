@@ -234,9 +234,6 @@ services:
       SERVER_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
       DIFY_INNER_API_URL: "http://dify-api:5001"
       DIFY_INNER_API_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      # Plugin remote installing host/port - empty to disable remote plugin server
-      PLUGIN_REMOTE_INSTALLING_HOST: ""
-      PLUGIN_REMOTE_INSTALLING_PORT: ""
       # Working path
       PLUGIN_WORKING_PATH: "/var/lib/dify/plugins"
       
