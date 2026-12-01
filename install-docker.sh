@@ -2,6 +2,9 @@
 set -eux
 sudo apt-get update
 
+# Remove conflicting docker-compose-v2 package from Ubuntu repo if present
+sudo apt-get remove -y docker-compose-v2 2>/dev/null || true
+
 # Add Docker's official GPG key:
 sudo apt-get update
 sudo apt-get install ca-certificates curl
