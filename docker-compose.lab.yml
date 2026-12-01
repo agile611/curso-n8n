@@ -257,8 +257,7 @@ services:
   # Mock plugin daemon on port 5002 to prevent 500 errors (Dify hardcoded fallback)
   dify-plugin-mock:
     image: python:3.12-alpine
-    command: >
-      sh -c "cat > /mock_server.py << 'EOF'
+    command: sh -c "cat > /mock_server.py << 'EOF'
 import http.server
 import socketserver
 
