@@ -141,6 +141,16 @@ services:
   dify-api:
     image: langgenius/dify-api:1.2.0
     environment:
+      # Public URLs must be reachable by the browser; do not use Docker service names here.
+      CONSOLE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
+      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      SERVICE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001/v1"
+      APP_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
+      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      FILES_URL: "http://${DIFY_HOST:-192.168.1.5}:5001/v1/files"
+      CONSOLE_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      WEB_API_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:3000"
+
       # Database
       DB_TYPE: "postgresql"
       DB_HOST: "postgres"
@@ -157,12 +167,6 @@ services:
       
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      # API URL: URL interna para comunicación entre servicios
-      CONSOLE_API_URL: "http://dify-api:5001"
-      # CONSOLE_WEB_URL: URL interna para web UI
-      CONSOLE_WEB_URL: "http://dify-web:3000"
-      SERVICE_API_URL: "http://dify-api:5001/v1"
-      FILES_URL: "http://dify-api:5001/v1/files"
       
       # Plugin Daemon - disabled for lab (protocol mismatch: gnet vs HTTP)
       # PLUGIN_DAEMON_URL: ""
@@ -190,15 +194,16 @@ services:
   dify-web:
     image: langgenius/dify-web:1.2.0
     environment:
-      # API URL: relative to nginx proxy on same port (8080)
-      CONSOLE_API_URL: ""
-      # CONSOLE_WEB_URL: relative to nginx proxy on same port (8080)
-      CONSOLE_WEB_URL: ""
-      # BASE_PATH empty because served at root via nginx
+      # These URLs are embedded in client-side requests and must be browser-reachable.
+      CONSOLE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
+      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      APP_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
+      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
       NEXT_PUBLIC_BASE_PATH: ""
       # Increase Node.js memory limit to prevent OOM
       NODE_OPTIONS: "--max-old-space-size=6144"
-    # No direct port exposure - nginx proxy handles port 8080
+    ports:
+      - "3000:3000"
     depends_on:
       - dify-api
     networks:
@@ -209,21 +214,6 @@ services:
           memory: 8G
         reservations:
           memory: 3G
-
-  # Nginx proxy for Dify (port 8080) - routes web UI and API to correct services
-  dify-nginx:
-    image: nginx:latest
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./nginx.dify.conf.template:/etc/nginx/nginx.conf.template:ro
-      - ./envsubst.sh:/docker-entrypoint.sh:ro
-    depends_on:
-      - dify-web
-      - dify-api
-    networks:
-      - lab_net
-    entrypoint: ["/docker-entrypoint.sh", "envsubst", "/etc/nginx/nginx.conf.template"]
 
   dify-worker:
     image: langgenius/dify-api:1.2.0
