@@ -6,7 +6,7 @@ services:
       POSTGRES_DB: n8n
       POSTGRES_USER: n8n
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
-      POSTGRES_MULTIPLE_DATABASES: "n8n,dify"
+      POSTGRES_MULTIPLE_DATABASES: "n8n,dify,dify_plugin"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh:ro
@@ -143,13 +143,13 @@ services:
     environment:
       # Public URLs must be reachable by the browser; do not use Docker service names here.
       CONSOLE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
-      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:8080"
       SERVICE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001/v1"
       APP_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
-      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:8080"
       FILES_URL: "http://${DIFY_HOST:-192.168.1.5}:5001/v1/files"
-      CONSOLE_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:3000"
-      WEB_API_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      CONSOLE_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:8080"
+      WEB_API_CORS_ALLOW_ORIGINS: "http://${DIFY_HOST:-192.168.1.5}:8080"
 
       # Database
       DB_TYPE: "postgresql"
@@ -168,8 +168,11 @@ services:
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
       
-      # Plugin Daemon - disabled for lab (protocol mismatch: gnet vs HTTP)
-      # PLUGIN_DAEMON_URL: ""
+      PLUGIN_DAEMON_URL: "http://dify-plugin-daemon:5002"
+      PLUGIN_DAEMON_KEY: "${DIFY_PLUGIN_DAEMON_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
+      INNER_API_KEY_FOR_PLUGIN: "${DIFY_PLUGIN_INNER_API_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
+      PLUGIN_REMOTE_INSTALL_HOST: "${DIFY_HOST:-192.168.1.5}"
+      PLUGIN_REMOTE_INSTALL_PORT: "5003"
       
       # Storage (local para lab)
       STORAGE_TYPE: "local"
@@ -196,14 +199,14 @@ services:
     environment:
       # These URLs are embedded in client-side requests and must be browser-reachable.
       CONSOLE_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
-      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      CONSOLE_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:8080"
       APP_API_URL: "http://${DIFY_HOST:-192.168.1.5}:5001"
-      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:3000"
+      APP_WEB_URL: "http://${DIFY_HOST:-192.168.1.5}:8080"
       NEXT_PUBLIC_BASE_PATH: ""
       # Increase Node.js memory limit to prevent OOM
       NODE_OPTIONS: "--max-old-space-size=6144"
     ports:
-      - "3000:3000"
+      - "8080:3000"
     depends_on:
       - dify-api
     networks:
@@ -230,8 +233,9 @@ services:
       REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
       REDIS_DB: "0"
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-      # Plugin Daemon - disabled for lab (protocol mismatch: gnet vs HTTP)
-      # PLUGIN_DAEMON_URL: ""
+      PLUGIN_DAEMON_URL: "http://dify-plugin-daemon:5002"
+      PLUGIN_DAEMON_KEY: "${DIFY_PLUGIN_DAEMON_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
+      INNER_API_KEY_FOR_PLUGIN: "${DIFY_PLUGIN_INNER_API_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
       # Storage configuration for worker
       STORAGE_TYPE: "local"
       LOCAL_STORAGE_PATH: "/var/lib/dify/storage"
@@ -245,59 +249,45 @@ services:
     networks:
       - lab_net
 
-  # Plugin Daemon for Dify plugins - DISABLED for lab (protocol mismatch: gnet vs HTTP)
-#  dify-plugin-daemon:
-#    image: langgenius/dify-plugin-daemon:main-local
-#    environment:
-#      # Database
-#      DB_TYPE: "postgresql"
-#      DB_HOST: "postgres"
-#      DB_PORT: "5432"
-#      DB_USERNAME: "n8n"
-#      DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
-#      DB_DATABASE: "dify"
-#      
-#      # Redis
-#      REDIS_HOST: "redis"
-#      REDIS_PORT: "6379"
-#      REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
-#      REDIS_DB: "0"
-#      
-#      # Config
-#      SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-#      # Plugin daemon runs on port 5003
-#      PLUGIN_DAEMON_PORT: "5003"
-#      # Bind to all interfaces inside container
-#      PLUGIN_DAEMON_HOST: "0.0.0.0"
-#      
-#      # Required by plugin daemon
-#      SERVER_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-#      DIFY_INNER_API_URL: "http://dify-api:5001"
-#      DIFY_INNER_API_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
-#      # Plugin remote installing host/port - use plugin daemon's own address
-#      PLUGIN_REMOTE_INSTALLING_HOST: "0.0.0.0"
-#      PLUGIN_REMOTE_INSTALLING_PORT: "5003"
-#      # Working path
-#      PLUGIN_WORKING_PATH: "/var/lib/dify/plugins"
-#      
-#      # Storage
-#      STORAGE_TYPE: "local"
-#      LOCAL_STORAGE_PATH: "/var/lib/dify/storage"
-#    volumes:
-#      - dify_storage:/var/lib/dify/storage
-#    depends_on:
-#      postgres:
-#        condition: service_healthy
-#      redis:
-#        condition: service_healthy
-#    networks:
-#      - lab_net
-
-  # Mock plugin daemon on port 5002 to prevent 500 errors (Dify hardcoded fallback)
-  dify-plugin-mock:
-    image: python:3.12-alpine
-    command: python3 -m http.server 5002 --bind 0.0.0.0
-    network_mode: "service:dify-api"
+  dify-plugin-daemon:
+    image: langgenius/dify-plugin-daemon:0.0.7-local
+    environment:
+      DB_TYPE: "postgresql"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      DB_USERNAME: "n8n"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
+      DB_DATABASE: "dify_plugin"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
+      REDIS_DB: "0"
+      SERVER_PORT: "5002"
+      SERVER_KEY: "${DIFY_PLUGIN_DAEMON_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
+      DIFY_INNER_API_URL: "http://dify-api:5001"
+      DIFY_INNER_API_KEY: "${DIFY_PLUGIN_INNER_API_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
+      PLUGIN_REMOTE_INSTALLING_HOST: "0.0.0.0"
+      PLUGIN_REMOTE_INSTALLING_PORT: "5003"
+      PLUGIN_WORKING_PATH: "/app/storage/cwd"
+      FORCE_VERIFYING_SIGNATURE: "true"
+      PYTHON_ENV_INIT_TIMEOUT: "120"
+      PLUGIN_MAX_EXECUTION_TIMEOUT: "600"
+      PLUGIN_STORAGE_TYPE: "local"
+      PLUGIN_STORAGE_LOCAL_ROOT: "/app/storage"
+      PLUGIN_INSTALLED_PATH: "plugin"
+      PLUGIN_PACKAGE_CACHE_PATH: "plugin_packages"
+      PLUGIN_MEDIA_CACHE_PATH: "assets"
+    ports:
+      - "5003:5003"
+    volumes:
+      - dify_plugin_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - lab_net
 
   # Documentación del curso (MkDocs)
   docs:
@@ -336,6 +326,7 @@ volumes:
   redis_data:
   n8n_data:
   dify_storage:
+  dify_plugin_storage:
 
 networks:
   lab_net:
