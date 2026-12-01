@@ -167,6 +167,7 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
       REDIS_DB: "0"
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:-redis_lab_2026}@redis:6379/1"
       
       # Config
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
@@ -240,6 +241,7 @@ services:
       REDIS_PORT: "6379"
       REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
       REDIS_DB: "0"
+      CELERY_BROKER_URL: "redis://:${REDIS_PASSWORD:-redis_lab_2026}@redis:6379/1"
       SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
       PLUGIN_DAEMON_URL: "http://dify-plugin-daemon:5002"
       PLUGIN_DAEMON_KEY: "${DIFY_PLUGIN_DAEMON_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
