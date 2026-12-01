@@ -179,7 +179,7 @@ services:
       
       # Storage (local para lab)
       STORAGE_TYPE: "local"
-      LOCAL_STORAGE_PATH: "/var/lib/dify/storage"
+      STORAGE_LOCAL_PATH: "/var/lib/dify/storage"
       
       # Model providers (configurar según disponibilidad)
       # OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
@@ -246,7 +246,7 @@ services:
       INNER_API_KEY_FOR_PLUGIN: "${DIFY_PLUGIN_INNER_API_KEY:-${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}}"
       # Storage configuration for worker
       STORAGE_TYPE: "local"
-      LOCAL_STORAGE_PATH: "/var/lib/dify/storage"
+      STORAGE_LOCAL_PATH: "/var/lib/dify/storage"
     volumes:
       - dify_storage:/var/lib/dify/storage
     depends_on:
