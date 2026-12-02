@@ -68,11 +68,11 @@ LOCAL_IP=$(ip -4 addr show scope global | awk '/130\.117\.95\./ {print $2}' | cu
 # 4. Crear archivo de variables de entorno
 cat > .env.lab << EOF
 LAB_HOST=$LOCAL_IP
-POSTGRES_PASSWORD=n8n_lab_2026
-REDIS_PASSWORD=redis_lab_2026
-N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
-N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
-DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+N8N_BASIC_AUTH_PASSWORD=
+N8N_ENCRYPTION_KEY=
+DIFY_SECRET_KEY=
 EOF
 chmod 600 .env.lab
 
@@ -113,8 +113,8 @@ docker compose -f docker-compose.lab.yml ps
 | Servicio | URL | Credenciales |
 |----------|-----|--------------|
 | **Documentación del curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
-| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `n8n_lab_2026` |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` (directo, IP-independiente) | `admin@lab.local` / `dify_lab_2026` |
+| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | `admin` / `<N8N_BASIC_AUTH_PASSWORD>` |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` (directo, IP-independiente) | `admin@lab.local` / `<DIFY_ADMIN_PASSWORD>` |
 
 > 🔔 **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el [Setup Wizard](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard) (crear admin, workspace, omitir el proveedor de modelo si no tienes una API key).
 

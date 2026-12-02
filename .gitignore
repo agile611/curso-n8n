@@ -16,7 +16,6 @@ __pycache__/
 .vscode/
 .idea/
 
-.DS_Store
 # Archivos de configuración de VS Code
 .vscode/settings.json
 .vscode/launch.json
@@ -24,10 +23,14 @@ __pycache__/
 .idea/workspace.xml
 .idea/modules.xml
 .idea/misc.xml
-.DS_Store# Archivos de configuración de PyCharm
-.idea/workspace.xml
-.idea/modules.xml
-.idea/misc.xml
-# Archivos de configuración de VS Code
-.vscode/settings.json
-.vscode/launch.json
+
+# Archivos de entorno y secretos (no commitear)
+.env
+.env.*
+.env.lab
+*.pem
+*.key
+*.crt
+
+# Docker
+docker-compose.override.yml

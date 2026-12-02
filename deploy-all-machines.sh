@@ -16,36 +16,17 @@ log_success() { echo -e "${GREEN}[SUCCESS]${NC} $*"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $*"; }
 
-# Configuration
-PASSWORD="Mikr0%Servici0s"
-USER="curso"
+# Configuration - Set via environment variables or config file
+# PASSWORD=""  # Set via SSH key or environment variable
+USER="${DEPLOY_USER:-curso}"
 REPO_URL="https://github.com/agile611/curso-n8n.git"
 REPO_DIR="/home/curso/curso-n8n"
 
-# Machine IPs with hostnames
+# Machine IPs with hostnames - Set via environment variable or config file
+# Example: MACHINES=("192.168.1.10 n8n00" "192.168.1.11 n8n01")
 MACHINES=(
-    "130.117.95.60 n8n00"
-    "130.117.95.61 n8n01"
-    "130.117.95.62 n8n02"
-    "130.117.95.63 n8n03"
-    "130.117.95.64 n8n04"
-    "130.117.95.65 n8n05"
-    "130.117.95.66 n8n06"
-    "130.117.95.67 n8n07"
-    "130.117.95.68 n8n08"
-    "130.117.95.69 n8n09"
-    "130.117.95.70 n8n10"
-    "130.117.95.71 n8n11"
-    "130.117.95.72 n8n12"
-    "130.117.95.73 n8n13"
-    "130.117.95.74 n8n14"
-    "130.117.95.75 n8n15"
-    "130.117.95.76 n8n16"
-    "130.117.95.77 n8n17"
-    "130.117.95.78 n8n18"
-    "130.117.95.79 n8n19"
-    "130.117.95.80 n8n20"
-    "130.117.95.81 n8n21"
+    # Add your machine IPs and hostnames here
+    # "<IP> <hostname>"
 )
 
 # Function to run commands on a remote machine
@@ -53,8 +34,14 @@ run_on_machine() {
     local ip=$1
     local cmd=$2
     
-    sshpass -p "$PASSWORD" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-        -o ConnectTimeout=10 "$USER@$ip" "$cmd"
+    # Use SSH key authentication (recommended) or set DEPLOY_PASSWORD env var
+    if [[ -n "${DEPLOY_PASSWORD:-}" ]]; then
+        sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o ConnectTimeout=10 "$USER@$ip" "$cmd"
+    else
+        ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o ConnectTimeout=10 "$USER@$ip" "$cmd"
+    fi
 }
 
 # Function to check if endpoints are already responding
@@ -102,7 +89,7 @@ deploy_machine() {
     if check_endpoints "$ip"; then
         log_success "All endpoints already responding on $ip ($hostname). Skipping deployment."
         log_info "Access points:"
-        log_info "  - n8n:       http://$ip:5678/ (admin / n8n_lab_2026)"
+        log_info "  - n8n:       http://$ip:5678/ (admin / <N8N_BASIC_AUTH_PASSWORD>)"
         log_info "  - Dify:      http://$ip:8080/ (direct, IP-independent)"
         log_info "  - Docs:      http://$ip/docs/"
         log_info "  - Nginx:     http://$ip/health"
@@ -111,7 +98,7 @@ deploy_machine() {
     
     log_info "=== Deploying to $ip ($hostname) ==="
     log_info "Access points after deployment:"
-    log_info "  - n8n:       http://$ip:5678/ (admin / n8n_lab_2026)"
+    log_info "  - n8n:       http://$ip:5678/ (admin / <N8N_BASIC_AUTH_PASSWORD>)"
     log_info "  - Dify:      http://$ip:8080/ (direct, IP-independent)"
     log_info "  - Docs:      http://$ip/docs/"
     log_info "  - Nginx:     http://$ip/health"

@@ -3,8 +3,11 @@
 
 set -e
 
-# Get LAB_HOST from environment or use default
-LAB_HOST="${LAB_HOST:-130.117.95.60}"
+# Get LAB_HOST from environment (required)
+if [[ -z "${LAB_HOST:-}" ]]; then
+    echo "ERROR: LAB_HOST environment variable is required" >&2
+    exit 1
+fi
 
 # Export for envsubst
 export LAB_HOST

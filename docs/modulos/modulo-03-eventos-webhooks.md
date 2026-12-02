@@ -238,7 +238,7 @@ if (global.rateLimiter.tokens >= 1) {
 
 #### 1. Webhook Trigger
 - **Webhook** → Path: `/alertas/monitoring` → Method: `POST` → Response Mode: `On Received`
-- Authentication: **Header Auth** → Header: `X-Webhook-Token` → Value: `lab-token-2026`
+- Authentication: **Header Auth** → Header: `X-Webhook-Token` → Value: `<WEBHOOK_TOKEN>`
 
 #### 2. Set - Validar y sanitizar
 - **Set** → Nombre: `Validate & Sanitize`

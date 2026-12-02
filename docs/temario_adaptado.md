@@ -56,11 +56,11 @@ cd curso-n8n
 # ⚠️ IMPORTANTE: Reemplaza <IP_DE_TU_SERVIDOR> por la IP real de tu máquina Ubuntu 24.04
 cat > .env.lab << 'EOF'
 LAB_HOST=<IP_DE_TU_SERVIDOR>
-POSTGRES_PASSWORD=n8n_lab_2026
-REDIS_PASSWORD=redis_lab_2026
-N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
-N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
-DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+N8N_BASIC_AUTH_PASSWORD=
+N8N_ENCRYPTION_KEY=
+DIFY_SECRET_KEY=
 EOF
 
 # 5. Levantar stack completo (n8n + Dify + Docs + PostgreSQL + Redis)
@@ -73,8 +73,8 @@ docker compose -f docker-compose.lab.yml ps
 
 # 7. Acceder a interfaces (desde navegador LOCAL del alumno)
 # - Documentación del curso: http://<IP_DE_TU_SERVIDOR>/docs/
-# - n8n: http://<IP_DE_TU_SERVIDOR>/n8n/ (admin / n8n_lab_2026)
-# - Dify: http://<IP_DE_TU_SERVIDOR>:8080/ (admin@lab.local / dify_lab_2026)
+# - n8n: http://<IP_DE_TU_SERVIDOR>/n8n/ (admin / <N8N_BASIC_AUTH_PASSWORD>)
+# - Dify: http://<IP_DE_TU_SERVIDOR>:8080/ (admin@lab.local / <DIFY_ADMIN_PASSWORD>)
 
 > ⚠️ **Dify primera vez**: Al abrir `http://<IP_DE_TU_SERVIDOR>:8080/` verás *"Dify has not been initialized..."*. **Es normal** → Completa el Setup Wizard en `/install` (crear admin, workspace y omitir el proveedor de modelo si no tienes una API key). Ver [Guía Laboratorios §0.6](guia_laboratorios_ubuntu24.md#06-dify-configuracion-inicial-obligatoria-setup-wizard).
 ```
@@ -106,7 +106,7 @@ services:
     environment:
       POSTGRES_DB: n8n
       POSTGRES_USER: n8n
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       POSTGRES_MULTIPLE_DATABASES: "n8n,dify"
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -121,7 +121,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD:-redis_lab_2026}"
+    command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD}"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -149,19 +149,19 @@ services:
       DB_POSTGRESDB_PORT: "5432"
       DB_POSTGRESDB_DATABASE: "n8n"
       DB_POSTGRESDB_USER: "n8n"
-      DB_POSTGRESDB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
+      DB_POSTGRESDB_PASSWORD: "${POSTGRES_PASSWORD}"
       
       # Redis (queue mode)
       EXECUTIONS_MODE: "queue"
       QUEUE_BULL_REDIS_HOST: "redis"
       QUEUE_BULL_REDIS_PORT: "6379"
-      QUEUE_BULL_REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
+      QUEUE_BULL_REDIS_PASSWORD: "${REDIS_PASSWORD}"
       
       # Security
       N8N_BASIC_AUTH_ACTIVE: "true"
       N8N_BASIC_AUTH_USER: "admin"
-      N8N_BASIC_AUTH_PASSWORD: "${N8N_BASIC_AUTH_PASSWORD:-n8n_lab_2026}"
-      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:-clave_secreta_32_chars_minimo!!}"
+      N8N_BASIC_AUTH_PASSWORD: "${N8N_BASIC_AUTH_PASSWORD}"
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY}"
       
       # Limits
       N8N_PAYLOAD_SIZE_MAX: "16"
@@ -193,17 +193,17 @@ services:
       DB_HOST: "postgres"
       DB_PORT: "5432"
       DB_USERNAME: "n8n"
-      DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD}"
       DB_DATABASE: "dify"
       
       # Redis
       REDIS_HOST: "redis"
       REDIS_PORT: "6379"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
       REDIS_DB: "0"
       
       # Config
-      SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
+      SECRET_KEY: "${DIFY_SECRET_KEY}"
       # URLs internas para comunicación entre servicios
       CONSOLE_API_URL: "http://dify-api:5001"
       CONSOLE_WEB_URL: "http://dify-web:3000"
@@ -260,13 +260,13 @@ services:
       DB_HOST: "postgres"
       DB_PORT: "5432"
       DB_USERNAME: "n8n"
-      DB_PASSWORD: "${POSTGRES_PASSWORD:-n8n_lab_2026}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD}"
       DB_DATABASE: "dify"
       REDIS_HOST: "redis"
       REDIS_PORT: "6379"
-      REDIS_PASSWORD: "${REDIS_PASSWORD:-redis_lab_2026}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
       REDIS_DB: "0"
-      SECRET_KEY: "${DIFY_SECRET_KEY:-dify_secret_key_32_chars_minimo!!}"
+      SECRET_KEY: "${DIFY_SECRET_KEY}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -417,7 +417,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 2.1** Workflow solicitud técnica | **Acceso n8n**: `http://<IP_DE_TU_SERVIDOR>/n8n/` (user: admin / pass: n8n_lab_2026)<br>**Mock API**: Usar `https://httpbin.org/post` o `https://webhook.site/#!/view/<uuid>`<br>**Credenciales n8n**: Crear "HTTP Header Auth" genérica para labs |
+| **Lab 2.1** Workflow solicitud técnica | **Acceso n8n**: `http://<IP_DE_TU_SERVIDOR>/n8n/` (user: admin / pass: <N8N_BASIC_AUTH_PASSWORD>)<br>**Mock API**: Usar `https://httpbin.org/post` o `https://webhook.site/#!/view/<uuid>`<br>**Credenciales n8n**: Crear "HTTP Header Auth" genérica para labs |
 | **Lab 2.2** Condiciones y rutas | **Webhook testing**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/lab22 -H "Content-Type: application/json" -d '{"priority":"critical"}'` |
 | **Lab 2.3** Debugging errores | **Execution Log**: Ver en UI n8n → Executions<br>**Re-run**: Botón "Re-run" en ejecución fallida<br>**Pin Data**: Click 📌 en output para fijar datos de test |
 
@@ -427,7 +427,7 @@ http {
 # En n8n UI → Credentials → New Credential
 # 1. HTTP Header Auth - "Lab HTTP Auth"
 #    Name: Authorization
-#    Value: Bearer lab-token-2026
+#    Value: Bearer <WEBHOOK_TOKEN>
 #
 # 2. Slack API - "Lab Slack" (opcional, usar webhook.site en su lugar)
 #    Webhook URL: https://webhook.site/#!/view/<uuid>
@@ -443,7 +443,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
-| **Lab 3.1** Webhook alerta simulada | **Endpoint real**: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring`<br>**Test**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring -H "Content-Type: application/json" -H "X-Webhook-Token: lab-token-2026" -d @alert-sample.json` |
+| **Lab 3.1** Webhook alerta simulada | **Endpoint real**: `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring`<br>**Test**: `curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring -H "Content-Type: application/json" -H "X-Webhook-Token: <WEBHOOK_TOKEN>" -d @alert-sample.json` |
 | **Lab 3.2** Consultar API + enriquecer | **API Mock**: `https://httpbin.org/get` o `https://jsonplaceholder.typicode.com/users/1`<br>**CMDB Mock**: Crear workflow n8n separado que actúe como "CMDB API" en `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb` |
 | **Lab 3.3** Respuesta estructurada + evidencias | **Response Node**: Configurar Webhook en modo "Response Node"<br>**Audit Log**: Escribir a archivo en volumen n8n `/home/node/.n8n/audit.log` via Function node |
 
@@ -573,7 +573,7 @@ docker compose -f docker-compose.lab.yml restart dify-api dify-worker
 
 # Backup n8n workflows (export manual via UI o API)
 curl -X GET http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows \
-  -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
+  -H "Authorization: Basic $(echo -n 'admin:<N8N_BASIC_AUTH_PASSWORD>' | base64)" \
   > n8n-workflows-backup-$(date +%Y%m%d).json
 
 # Backup Dify (via UI: Settings → Backup & Restore)
@@ -603,7 +603,7 @@ docker compose -f docker-compose.lab.yml down -v
 | Servicio | URL | Credenciales |
 |----------|-----|--------------|
 | **Documentación Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
-| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
+| **n8n** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / <N8N_BASIC_AUTH_PASSWORD> |
 | **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | Registro inicial |
 | **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
 | **Dify API Base** | `http://<IP_DE_TU_SERVIDOR>:8080/v1/` | Bearer <APP_API_KEY> |

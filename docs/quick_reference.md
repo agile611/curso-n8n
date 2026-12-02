@@ -9,8 +9,8 @@
 | Servicio | URL | Credenciales |
 |----------|-----|--------------|
 | **Docs Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | Pública |
-| **n8n** | `http://<IP_DE_TU_SERVIDOR>:5678/` | `admin` / `n8n_lab_2026` |
-| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | `admin@lab.local` / `dify_lab_2026` |
+| **n8n** | `http://<IP_DE_TU_SERVIDOR>:5678/` | `admin` / `<N8N_BASIC_AUTH_PASSWORD>` |
+| **Dify** | `http://<IP_DE_TU_SERVIDOR>:8080/` | `admin@lab.local` / `<DIFY_ADMIN_PASSWORD>` |
 | **n8n Webhooks** | `http://<IP_DE_TU_SERVIDOR>:5678/webhook/` | - |
 | **Dify API** | `http://<IP_DE_TU_SERVIDOR>:8080/console/api/` | `Bearer <APP_API_KEY>` |
 
@@ -38,7 +38,7 @@ docker compose -f docker-compose.lab.yml logs -f dify-api
 docker compose -f docker-compose.lab.yml restart n8n
 
 # Backup workflows n8n
-curl -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
+curl -H "Authorization: Basic $(echo -n 'admin:<N8N_BASIC_AUTH_PASSWORD>' | base64)" \
   http://<IP_DE_TU_SERVIDOR>:5678/api/v1/workflows > backup-$(date +%Y%m%d).json
 
 # Limpiar todo

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Test docker-compose on remote training machine
-# Uso: ssh curso@130.117.95.60 'bash -s' < test-docker-compose.sh
+# Uso: ssh user@<HOST> 'bash -s' < test-docker-compose.sh
 
 set -euo pipefail
 
@@ -70,4 +70,4 @@ docker-compose logs --tail=20
 
 echo ""
 echo "=== Test Complete ==="
-echo "Access: http://130.117.95.60"
+echo "Access: http://<HOST>"

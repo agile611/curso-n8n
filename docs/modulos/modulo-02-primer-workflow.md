@@ -257,7 +257,7 @@ request_id: {{ Math.floor(Math.random() * 100) }}
   "priority": "{{ $json.priority_norm }}"
 }
 ```
-- Authentication: **Lab HTTP Auth** (Header: `Authorization: Bearer lab-token-2026`)
+- Authentication: **Lab HTTP Auth** (Header: `Authorization: Bearer <WEBHOOK_TOKEN>`)
 
 #### 7. Nodo 9: Merge (Wait mode)
 - Añadir **Merge** → Mode: `Wait`

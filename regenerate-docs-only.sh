@@ -6,17 +6,20 @@ SSH_USER="${SSH_USER:-curso}"
 SSH_CONNECT_TIMEOUT="${SSH_CONNECT_TIMEOUT:-5}"
 REPO_URL="https://github.com/agile611/curso-n8n.git"
 REMOTE_DIR="/home/curso/curso-n8n"
-HOST_PREFIX="130.117.95"
-FIRST_HOST=60
-LAST_HOST=81
+# Host configuration - set via environment variables or edit this section
+HOST_PREFIX="${HOST_PREFIX:-130.117.95}"
+FIRST_HOST="${FIRST_HOST:-60}"
+LAST_HOST="${LAST_HOST:-81}"
 
 usage() {
     cat <<'USAGE'
-Regenerate only the MkDocs service on lab machines 130.117.95.60-81.
+Regenerate only the MkDocs service on lab machines.
 
 Usage:
   ./regenerate-docs-only.sh          Preview targets; make no connections
   ./regenerate-docs-only.sh --apply  Update docs files and recreate only Compose service "docs"
+
+Configure target hosts via HOST_PREFIX, FIRST_HOST, LAST_HOST environment variables.
 USAGE
 }
 
@@ -65,6 +68,7 @@ fi
 printf 'This updates only docs/, mkdocs.yml, requirements.txt, then recreates only Compose service "docs".\n'
 printf 'No other Compose service will be started, stopped, or recreated.\n'
 printf 'Target: %s.%s-%s as SSH user %s\n' "$HOST_PREFIX" "$FIRST_HOST" "$LAST_HOST" "$SSH_USER"
+printf '(Configure via HOST_PREFIX, FIRST_HOST, LAST_HOST env vars)\n'
 printf 'Type DOCS ONLY to continue: '
 if ! IFS= read -r confirmation || [ "$confirmation" != "DOCS ONLY" ]; then
     echo "Confirmation did not match; exiting without connecting."

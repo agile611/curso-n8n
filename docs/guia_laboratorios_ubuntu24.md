@@ -51,11 +51,11 @@ cd curso-n8n
 # ⚠️ IMPORTANTE: Reemplaza <IP_DE_TU_SERVIDOR> por la IP real de tu máquina Ubuntu 24.04
 cat > .env.lab << 'EOF'
 LAB_HOST=<IP_DE_TU_SERVIDOR>
-POSTGRES_PASSWORD=n8n_lab_2026
-REDIS_PASSWORD=redis_lab_2026
-N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
-N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
-DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+N8N_BASIC_AUTH_PASSWORD=
+N8N_ENCRYPTION_KEY=
+DIFY_SECRET_KEY=
 
 # Model Provider (Opcional - si usas OpenAI/Azure)
 # OPENAI_API_KEY=sk-xxxxxxxxxxxxx
@@ -229,7 +229,7 @@ curl -s http://localhost:8080/console/api/init | grep -c 'finished' && echo "Dif
 ### 1.1 Primer Acceso y Credenciales de Lab
 
 1. Abrir `http://<IP_DE_TU_SERVIDOR>/n8n/`
-2. Login: `admin` / `n8n_lab_2026`
+2. Login: `admin` / `<N8N_BASIC_AUTH_PASSWORD>`
 3. Completar setup inicial (owner, email, password - puede ser mismo)
 
 ### 1.2 Crear Credenciales Reutilizables
@@ -238,7 +238,7 @@ curl -s http://localhost:8080/console/api/init | grep -c 'finished' && echo "Dif
 
 | Tipo | Nombre | Configuración |
 |------|--------|---------------|
-| **HTTP Header Auth** | `Lab HTTP Auth` | Header: `Authorization` = `Bearer lab-token-2026` |
+| **HTTP Header Auth** | `Lab HTTP Auth` | Header: `Authorization` = `Bearer <WEBHOOK_TOKEN>` |
 | **Webhook URL** | `Lab Webhook Site` | URL: `https://webhook.site/#!/view/<TU_UUID>` (crear uno en webhook.site) |
 | **Slack API** | `Lab Slack` | Webhook URL: `https://webhook.site/#!/view/<OTRO_UUID>` |
 
@@ -435,7 +435,7 @@ curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/lab21/request \
 ```bash
 curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring \
   -H "Content-Type: application/json" \
-  -H "X-Webhook-Token: lab-token-2026" \
+  -H "X-Webhook-Token: <WEBHOOK_TOKEN>" \
   -d @~/curso-n8n/alert-sample.json
 ```
 
@@ -555,7 +555,7 @@ docker compose -f ~/curso-n8n/docker-compose.lab.yml restart
 ```bash
 # Via API (requiere workflow activo)
 curl -X GET http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/workflows \
-  -H "Authorization: Basic $(echo -n 'admin:n8n_lab_2026' | base64)" \
+  -H "Authorization: Basic $(echo -n 'admin:<N8N_BASIC_AUTH_PASSWORD>' | base64)" \
   > ~/n8n-backup-$(date +%Y%m%d-%H%M).json
 
 # Via UI: Workflows → ⋮ → Export
@@ -599,9 +599,9 @@ docker image prune -f
 | Qué | URL | Credenciales |
 |-----|-----|--------------|
 | **Docs Curso** | `http://<IP_DE_TU_SERVIDOR>/docs/` | - |
-| **n8n UI** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / n8n_lab_2026 |
+| **n8n UI** | `http://<IP_DE_TU_SERVIDOR>/n8n/` | admin / <N8N_BASIC_AUTH_PASSWORD> |
 | **n8n Webhook Base** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/` | - |
-| **n8n API** | `http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/` | Basic Auth admin:n8n_lab_2026 |
+| **n8n API** | `http://<IP_DE_TU_SERVIDOR>/n8n/api/v1/` | Basic Auth admin:<N8N_BASIC_AUTH_PASSWORD> |
 | **Dify UI** | `http://<IP_DE_TU_SERVIDOR>:8080/` | Tu registro |
 | **Dify API** | `http://<IP_DE_TU_SERVIDOR>:8080/v1/` | Bearer <APP_API_KEY> |
 | **CMDB Mock** | `http://<IP_DE_TU_SERVIDOR>/n8n/webhook/cmdb` | - |

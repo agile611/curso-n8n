@@ -62,7 +62,7 @@ docker compose -f docker-compose.lab.yml --env-file .env.lab up -d
 # Vista previa: no conecta con las máquinas
 ./regenerate-docs-only.sh
 
-# Ejecutar en 130.117.95.60–130.117.95.81
+# Ejecutar en las máquinas del laboratorio (configurar IPs en el script)
 ./regenerate-docs-only.sh --apply
 ```
 

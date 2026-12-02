@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lab Environment Regeneration Script for Curso n8n
-# Run on the lab server (130.117.95.60) as the 'curso' user
+# Run on the lab server as the 'curso' user
 # Usage: bash regenerate_lab_remote.sh
 
 set -euo pipefail
@@ -115,15 +115,15 @@ log_info "Step 3: Creating environment file..."
 cat > "$REMOTE_DIR/$ENV_FILE" << ENV_EOF
 LAB_HOST=$LOCAL_IP
 DIFY_HOST=$DIFY_HOST
-POSTGRES_PASSWORD=n8n_lab_2026
-REDIS_PASSWORD=redis_lab_2026
-N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
-N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
-DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+N8N_BASIC_AUTH_PASSWORD=
+N8N_ENCRYPTION_KEY=
+DIFY_SECRET_KEY=
 ENV_EOF
 
 chmod 600 "$REMOTE_DIR/$ENV_FILE"
-log_success "Environment file created with LAB_HOST=$LOCAL_IP"
+log_success "Environment file created with LAB_HOST=$LOCAL_IP (please fill in passwords)"
 
 # Step 4: Ensure init-multiple-dbs.sh is executable
 log_info "Step 4: Setting up database initialization script..."
@@ -256,7 +256,7 @@ done
 echo ""
 log_success "=== Lab Environment Regeneration Complete ==="
 log_info "Access points (detected IP: $LOCAL_IP):"
-log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / n8n_lab_2026)"
+log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / <N8N_BASIC_AUTH_PASSWORD>)"
 log_info "  - Dify:      http://$DIFY_HOST:8080/ (direct, no Nginx proxy)"
 log_info "  - Dify API:  http://$DIFY_HOST:5001/ (direct)"
 log_info "  - Docs:      http://$LOCAL_IP/docs/"

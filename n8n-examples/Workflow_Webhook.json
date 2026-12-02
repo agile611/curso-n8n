@@ -240,7 +240,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://192.168.1.5:5001/v1/chat-messages",
+        "url": "http://<DIFY_HOST>:5001/v1/chat-messages",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
@@ -329,11 +329,11 @@
       {
         "json": {
           "headers": {
-            "host": "192.168.1.5:5678",
+            "host": "<N8N_HOST>:5678",
             "user-agent": "curl/8.7.1",
             "accept": "*/*",
             "content-type": "application/json",
-            "x-webhook-token": "lab-token-2026",
+            "x-webhook-token": "<WEBHOOK_TOKEN>",
             "content-length": "131"
           },
           "params": {},
@@ -347,7 +347,7 @@
               "priority": "P1"
             }
           },
-          "webhookUrl": "http://192.168.1.5:5678/webhook/alertas/monitoring",
+          "webhookUrl": "http://<N8N_HOST>:5678/webhook/alertas/monitoring",
           "executionMode": "production"
         },
         "binary": {

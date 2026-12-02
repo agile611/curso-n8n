@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script to regenerate the entire lab environment from scratch on remote server 130.117.95.60
+Script to regenerate the entire lab environment from scratch on remote server
 This script generates a bash script and executes it via SSH to avoid heredoc escaping issues.
 """
 
@@ -10,16 +10,16 @@ import subprocess
 import tempfile
 import stat
 
-# Remote server configuration
-REMOTE_HOST = "130.117.95.60"
-REMOTE_USER = "root"  # Adjust if needed
+# Remote server configuration - set via environment variables
+REMOTE_HOST = os.environ.get("REMOTE_HOST", "<LAB_HOST>")
+REMOTE_USER = os.environ.get("REMOTE_USER", "root")
 REPO_URL = "https://github.com/agile611/curso-n8n.git"
 REMOTE_DIR = "/opt/curso-n8n"
 
 # Bash script content - written as a Python string to avoid heredoc issues
 BASH_SCRIPT = r"""#!/bin/bash
 # Lab Environment Regeneration Script for Curso n8n
-# Run on remote server 130.117.95.60
+# Run on remote server (configured via REMOTE_HOST env var)
 
 set -euo pipefail
 
@@ -114,16 +114,16 @@ log_success "Repository ready at $REMOTE_DIR"
 # Step 5: Create .env.lab file with production values
 log_info "Step 5: Creating environment file..."
 cat > "$REMOTE_DIR/$ENV_FILE" << 'ENV_EOF'
-LAB_HOST=130.117.95.60
-POSTGRES_PASSWORD=n8n_lab_2026
-REDIS_PASSWORD=redis_lab_2026
-N8N_BASIC_AUTH_PASSWORD=n8n_lab_2026
-N8N_ENCRYPTION_KEY=clave_secreta_32_chars_minimo!!
-DIFY_SECRET_KEY=dify_secret_key_32_chars_minimo!!
+LAB_HOST=
+POSTGRES_PASSWORD=
+REDIS_PASSWORD=
+N8N_BASIC_AUTH_PASSWORD=
+N8N_ENCRYPTION_KEY=
+DIFY_SECRET_KEY=
 ENV_EOF
 
 chmod 600 "$REMOTE_DIR/$ENV_FILE"
-log_success "Environment file created"
+log_success "Environment file created (please fill in values)"
 
 # Step 6: Ensure init-multiple-dbs.sh is executable
 log_info "Step 6: Setting up database initialization script..."
@@ -207,8 +207,8 @@ for service in "${SERVICES[@]}"; do
     docker compose -f "$COMPOSE_FILE" logs --tail=20 "$service" 2>/dev/null || true
 done
 
-# Detect the lab server IP (130.117.95.0/24 range)
-LOCAL_IP=$(ip -4 addr show scope global | awk '/130\.117\.95\./ {print $2}' | cut -d/ -f1 | head -1)
+# Detect the lab server IP
+LOCAL_IP=$(ip -4 addr show scope global | awk '/inet / {print $2}' | cut -d/ -f1 | head -1)
 if [[ -z "$LOCAL_IP" ]]; then
     # Fallback to any global IP
     LOCAL_IP=$(hostname -I | awk '{print $1}')
@@ -242,7 +242,7 @@ done
 echo ""
 log_success "=== Lab Environment Regeneration Complete ==="
 log_info "Access points (detected IP: $LOCAL_IP):"
-log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / n8n_lab_2026)"
+log_info "  - n8n:       http://$LOCAL_IP/n8n/ (admin / <N8N_BASIC_AUTH_PASSWORD>)"
 log_info "  - Dify:      http://$LOCAL_IP/dify/"
 log_info "  - Docs:      http://$LOCAL_IP/docs/"
 log_info "  - Nginx:     http://$LOCAL_IP/health"
