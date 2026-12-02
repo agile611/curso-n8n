@@ -97,18 +97,13 @@ fi
 
 git fetch --quiet origin main
 
-if ! git diff --cached --quiet; then
-    echo "Staged changes found; refusing to update documentation." >&2
+if ! git diff --cached --quiet -- docs mkdocs.yml requirements.txt; then
+    echo "Staged changes in documentation inputs; refusing to update them." >&2
     exit 12
 fi
 
 if [ -n "\$(git ls-files --others --exclude-standard -- docs mkdocs.yml requirements.txt)" ]; then
     echo "Untracked documentation inputs found; refusing to overwrite them." >&2
-    exit 12
-fi
-
-if ! git diff --quiet -- . ':(exclude)docs' ':(exclude)mkdocs.yml' ':(exclude)requirements.txt'; then
-    echo "Changes outside the documentation inputs found; refusing to continue." >&2
     exit 12
 fi
 
@@ -131,8 +126,9 @@ if [ -f "\$sync_marker" ]; then
         echo "Local documentation changes do not match the last sync or origin/main." >&2
         exit 12
     fi
-elif ! git diff --quiet; then
-    echo "Working tree is not clean; refusing to overwrite local changes." >&2
+elif ! git diff --quiet -- docs mkdocs.yml requirements.txt &&
+     ! git diff --quiet "\$target_commit" -- docs mkdocs.yml requirements.txt; then
+    echo "Local documentation changes do not match origin/main." >&2
     exit 12
 fi
 
