@@ -323,11 +323,13 @@ IF (groundedness >= 0.9 AND coverage >= 0.5)
 
 | Tipo de doc | Chunking | Retrieval | Prompt específico | Ejemplo (archivo real en `lab-docs/`) |
 |-------------|----------|-----------|-------------------|----------------------------------------|
-| **Runbook** | Por pasos (## Paso 1) | High precision (exact match) | "Sigue pasos ordenadamente. Si falla paso N → ve a troubleshooting" | [`runbooks/pod-oom.md`](../lab-docs/runbooks/pod-oom.md), [`runbooks/disk-pressure.md`](../lab-docs/runbooks/disk-pressure.md) |
-| **Arquitectura** | Por sección (## Componentes) | Semantic + metadata filter (version) | "Describe componentes, flujos, decisiones. Cita versión." | [`architecture/k8s-cluster-design.md`](../lab-docs/architecture/k8s-cluster-design.md), [`architecture/networking.md`](../lab-docs/architecture/networking.md) |
-| **API Spec** | Por endpoint (### GET /users) | Hybrid (keyword exacto path) | "Devuelve: method, path, params, response schema, errors" | [`apis/platform-api.md`](../lab-docs/apis/platform-api.md), [`apis/monitoring-api.md`](../lab-docs/apis/monitoring-api.md) |
-| **Política** | Por regla (### Regla 3.1) | Semantic + metadata (domain) | "Responde: ¿Qué se permite? ¿Qué no? ¿Excepciones? ¿Aprobación?" | [`policies/change-management.md`](../lab-docs/policies/change-management.md), [`policies/security-baseline.md`](../lab-docs/policies/security-baseline.md) |
-| **FAQ** | Por Q&A (## P: ... / ## R: ...) | High keyword match | "Respuesta directa. Si ambigua → da ambas opciones." | [`faqs/oncall-faq.md`](../lab-docs/faqs/oncall-faq.md), [`faqs/access-requests.md`](../lab-docs/faqs/access-requests.md) |
+| **Runbook** | Por pasos (## Paso 1) | High precision (exact match) | "Sigue pasos ordenadamente. Si falla paso N → ve a troubleshooting" | [`runbooks/pod-oom.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/runbooks/pod-oom.md), [`runbooks/disk-pressure.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/runbooks/disk-pressure.md) |
+| **Arquitectura** | Por sección (## Componentes) | Semantic + metadata filter (version) | "Describe componentes, flujos, decisiones. Cita versión." | [`architecture/k8s-cluster-design.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/architecture/k8s-cluster-design.md), [`architecture/networking.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/architecture/networking.md) |
+| **API Spec** | Por endpoint (### GET /users) | Hybrid (keyword exacto path) | "Devuelve: method, path, params, response schema, errors" | [`apis/platform-api.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/apis/platform-api.md), [`apis/monitoring-api.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/apis/monitoring-api.md) |
+| **Política** | Por regla (### Regla 3.1) | Semantic + metadata (domain) | "Responde: ¿Qué se permite? ¿Qué no? ¿Excepciones? ¿Aprobación?" | [`policies/change-management.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/policies/change-management.md), [`policies/security-baseline.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/policies/security-baseline.md) |
+| **FAQ** | Por Q&A (## P: ... / ## R: ...) | High keyword match | "Respuesta directa. Si ambigua → da ambas opciones." | [`faqs/oncall-faq.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/faqs/oncall-faq.md), [`faqs/access-requests.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/faqs/access-requests.md) |
+
+> Los archivos de ejemplo están en `lab-docs/`, fuera de la carpeta de páginas que MkDocs publica (`docs/`); los enlaces abren esos archivos directamente en el repositorio.
 
 > 💡 **Metadatos por tipo (en Dify):**
 > ```json
@@ -426,7 +428,7 @@ curl -X POST "https://dify.lab/api/datasets/{dataset_id}/documents" \
 
 #### Documentos de laboratorio (disponibles en el repositorio: `lab-docs/`)
 
-> 📁 **Estructura completa**: Ver [`lab-docs/README.md`](../lab-docs/README.md) para descripción detallada de cada archivo, metadata recomendada y comandos de subida a Dify.
+> 📁 **Estructura completa**: Ver [`lab-docs/README.md`](https://github.com/agile611/curso-n8n/blob/main/lab-docs/README.md) para descripción detallada de cada archivo, metadata recomendada y comandos de subida a Dify.
 
 ```
 lab-docs/
