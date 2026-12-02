@@ -175,7 +175,7 @@ Al finalizar el curso, los participantes serán capaces de:
 | 1 | Fundamentos de automatización y agentes sin código | 2h | Conceptos, herramientas, clasificación de riesgo |
 | 2 | Primer workflow práctico con n8n | 2h | Nodos básicos, expresiones, debugging, buenas prácticas |
 | 3 | Eventos, webhooks e integración con sistemas | 2h | Triggers, webhooks sync/async, APIs REST, resiliencia |
-| 4 | Asistentes y workflows de IA con Dify | 2h | Prompt engineering, Chat App vs Workflow, evaluación |
+| 4 | Asistentes y workflows de IA con Dify | 2h | Tipos de app Dify (Chatbot, Completion, Agent, Chatflow y Workflow), prompts y evaluación |
 | 5 | RAG y bases de conocimiento | 2h | Chunking, hybrid search, groundedness, mantenimiento KB |
 | 6 | Orquestación de agentes con Dify y n8n | 3h | Patrones Analyze&Act, tools, approval gates, supervisión |
 | 7 | Seguridad, gobierno y calidad | 2h | Secretos, prompt injection, guardrails, checklist piloto |
@@ -193,7 +193,7 @@ Al finalizar el curso, los participantes serán capaces de:
 | 1 | [Fundamentos](modulos/modulo-01-fundamentos.md) | Conceptos, herramientas, clasificación de riesgo |
 | 2 | [Primer workflow con n8n](modulos/modulo-02-primer-workflow.md) | Nodos básicos, expresiones, debugging, buenas prácticas |
 | 3 | [Eventos, webhooks e integraciones](modulos/modulo-03-eventos-webhooks.md) | Triggers, webhooks sync/async, APIs REST, resiliencia |
-| 4 | [Asistentes y workflows de IA con Dify](modulos/modulo-04-asistentes-dify.md) | Prompt engineering, Chat App vs Workflow, evaluación |
+| 4 | [Asistentes y workflows de IA con Dify](modulos/modulo-04-asistentes-dify.md) | Tipos de app Dify, prompt engineering y evaluación |
 | 5 | [RAG y bases de conocimiento](modulos/modulo-05-rag-conocimiento.md) | Chunking, hybrid search, groundedness, mantenimiento KB |
 | 6 | [Orquestación de agentes](modulos/modulo-06-orquestacion-agentes.md) | Patrones Analyze&Act, tools, approval gates, supervisión |
 | 7 | [Seguridad, gobierno y calidad](modulos/modulo-07-seguridad-gobierno.md) | Secretos, prompt injection, guardrails, checklist piloto |

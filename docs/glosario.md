@@ -17,8 +17,11 @@
 
 | Término | Definición |
 |---------|------------|
+| **Chatbot (Dify)** | Tipo de app conversacional de Dify que responde directamente al usuario con un modelo, instrucciones y, si se configura, una base de conocimiento e historial. Adecuado para preguntas y respuestas; no requiere diseñar un grafo de pasos. |
+| **Chatflow (Dify)** | App conversacional de Dify construida como un flujo visual. Permite combinar nodos, condiciones y llamadas al modelo para guiar turnos y rutas; a diferencia de Workflow, está pensada para dialogar con el usuario. |
 | **Chunking** | División de documentos en fragmentos (chunks) para indexación vectorial. Tamaño típico: 500-1000 tokens con overlap 10-20%. |
 | **Circuit Breaker** | Patrón de resiliencia: tras N fallos consecutivos, deja de llamar al servicio externo y devuelve fallback inmediato. |
+| **Completion (Dify)** | Tipo de app de Dify para generar o transformar texto en una solicitud independiente de entrada/salida. Elegirlo para tareas de una sola interacción, no para mantener una conversación de varios turnos. |
 | **Correlation ID** | Identificador único que se propaga a través de todos los sistemas (n8n, Dify, Slack, logs) para trazar una ejecución end-to-end. Formato: `corr-YYYYMMDDHHmmssSSS`. |
 | **Credential (n8n/Dify)** | Almacén seguro de secretos (API keys, tokens, passwords). Nunca hardcodear en workflows. |
 
@@ -26,7 +29,8 @@
 
 | Término | Definición |
 |---------|------------|
-| **Dify** | Plataforma LLMOps para crear asistentes, workflows de IA, agentes y bases de conocimiento (RAG). Alternative open-source a LangChain/LangGraph. |
+| **Dify** | Plataforma para crear aplicaciones con LLM, agentes, flujos de chat y workflows, además de bases de conocimiento (RAG). |
+| **Dify Agent** | Tipo de app de Dify donde el modelo puede seleccionar y llamar herramientas de forma iterativa para alcanzar un objetivo. La autonomía exige limitar herramientas, permisos y condiciones de aprobación. |
 | **DLQ (Dead Letter Queue)** | Cola donde se envían mensajes/ejecuciones que fallaron irreversiblemente para análisis posterior. |
 
 ## E
@@ -134,6 +138,7 @@
 | Término | Definición |
 |---------|------------|
 | **Webhook** | HTTP POST entrante que dispara un workflow. Modos: Sync (Response Node) / Async (On Received). Seguridad: HMAC, IP allowlist, rate limit. |
+| **Workflow (Dify)** | Flujo visual de ejecución de Dify con pasos definidos, normalmente para procesamiento, automatización o integración y una salida de ejecución. No es lo mismo que Chatflow (conversación) ni que un Workflow de n8n (orquestación de sistemas). |
 | **Workflow (n8n)** | Grafo dirigido de nodos conectados. Ejecución: manual, webhook, schedule, queue. Estado: success/error/running. |
 
 ---

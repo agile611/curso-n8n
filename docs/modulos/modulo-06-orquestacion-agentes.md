@@ -14,6 +14,8 @@ Al finalizar, los participantes podrán:
 - Aplicar **criterios de interrupción, reorientación y escalado** de tareas agénticas
 - Orquestar **workflows híbridos** determinista + IA con trazabilidad completa
 
+> En el [Módulo 4](modulo-04-asistentes-dify.md) se comparan los tipos de aplicación de Dify. Aquí se profundiza en **Agent** y en cómo integrarlo con n8n bajo límites, validaciones y supervisión humana.
+
 ---
 
 ## 6.1 Patrones de integración

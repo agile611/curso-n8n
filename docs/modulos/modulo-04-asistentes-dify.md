@@ -8,7 +8,7 @@
 
 Al finalizar, los participantes podrán:
 
-- Diferenciar **Chat Assistant, Agent y Workflow** en Dify y elegir según caso de uso
+- Diferenciar **Chatbot, Completion, Agent, Chatflow y Workflow** en Dify y elegir según caso de uso
 - Diseñar **prompts efectivos** con rol, contexto, restricciones y formato de salida
 - Construir **workflows de IA visuales** (extracción → clasificación → resumen)
 - Evaluar respuestas y aplicar **prompt engineering iterativo**
@@ -18,20 +18,42 @@ Al finalizar, los participantes podrán:
 
 ## 4.1 De prompt aislado a aplicación de IA
 
-### Diferencias entre chat genérico, asistente especializado y workflow de IA
+### Tipos de aplicación de Dify: qué hace cada uno y cuándo elegirlo
 
-| Tipo | Descripción | Caso de uso | Control / Determinismo |
-|------|-------------|-------------|------------------------|
-| **Chat genérico** | ChatGPT/Claude directo, sin contexto fijo | Exploración, brainstorming, aprendizaje | Bajo (cada chat es independiente) |
-| **Asistente especializado (Chat App)** | Prompt de sistema fijo + variables de entrada + memoria opcional | Soporte L1, clasificador, generador de código, revisor | Medio (prompt fijo, pero conversación libre) |
-| **Workflow de IA** | Pasos encadenados: LLM → Tool → LLM → Tool → Output estructurado | Procesamiento documental, pipelines RAG, extracción de datos | **Alto** (flujo determinista, salidas controladas) |
-| **Agent** | LLM planifica + elige tools + ejecuta en loop hasta objetivo | Tareas abiertas: "investiga X y propón solución" | Variable (depende de tools y guardrails) |
+Los cinco tipos pueden usar un LLM, pero se diferencian por **cómo interactúa el usuario, quién decide los pasos y cuánto control tiene el diseñador sobre el flujo**. No son cinco nombres para la misma aplicación:
+
+| Tipo de aplicación | Interacción y ejecución | Ejemplo técnico | Cuándo elegirla |
+|--------------------|-------------------------|-----------------|-----------------|
+| **Completion** | Una entrada produce una generación de texto. Se configura un prompt y no se diseña como una conversación de varios turnos. | Recibir una descripción de incidente y generar un resumen ejecutivo de una sola vez. | Transformar, redactar, resumir o completar texto cuando cada solicitud es independiente. |
+| **Chatbot** | Conversación directa con el modelo, normalmente guiada por un system prompt. Puede usar historial conversacional y una Knowledge Base. | Un asistente de Service Desk responde preguntas sobre la guía VPN y puede contestar un seguimiento como «¿y desde macOS?». | Preguntas y respuestas conversacionales donde no hace falta definir un grafo de pasos. |
+| **Agent** | El modelo decide si necesita una herramienta, cuál usar y si debe repetir el ciclo antes de responder. | Consultar el estado de un servicio con una herramienta de solo lectura y resumir el resultado. | Objetivos abiertos que requieren selección dinámica de herramientas. Limitar permisos y exigir aprobación para acciones. |
+| **Chatflow** | Conversación implementada como un grafo visual: nodos, condiciones y llamadas al modelo. El flujo puede usar el contexto de la conversación. | Recibir un ticket, clasificarlo, pedir el dato que falta y devolver prioridad y equipo asignado. | Conversaciones que necesitan rutas, validaciones o pasos explícitos, pero conservan una experiencia de chat. |
+| **Workflow** | Ejecución dirigida por un flujo visual de pasos definidos; normalmente recibe datos por API o ejecución manual y devuelve resultados, a menudo estructurados. | Procesar un JSON de alerta: enriquecerlo, clasificarlo, decidir una rama y devolver un objeto JSON. | Procesos repetibles, batch o integraciones donde importan el control, la trazabilidad y la salida predecible. |
+
+> **Completion no significa “cualquier respuesta de un LLM”**: es el tipo de app de generación de entrada/salida única. Un chatbot o un chatflow se eligen cuando la persona debe mantener una conversación.
+
+> **Chatflow no es lo mismo que Workflow**: ambos se construyen visualmente, pero Chatflow sirve una interacción conversacional; Workflow modela una ejecución orientada a completar un proceso y devolver su resultado.
+
+> **Workflow de Dify no es Workflow de n8n**: el primero organiza pasos de IA dentro de Dify; n8n coordina integraciones, eventos y acciones externas. Pueden encadenarse mediante API.
+
+### Ejemplo comparativo: clasificar un mismo ticket
+
+Entrada común: *«No puedo acceder a la VPN desde casa; aparece el error 800»*.
+
+- **Completion:** recibe el texto y devuelve una clasificación una sola vez, por ejemplo `{"category":"access","priority":"P2"}`.
+- **Chatbot:** explica cómo comprobar la conexión y responde a preguntas de seguimiento del usuario.
+- **Agent:** consulta una herramienta de diagnóstico si la necesita, por ejemplo el estado del servicio VPN, antes de recomendar pasos.
+- **Chatflow:** clasifica el ticket; si falta el sistema operativo, pregunta al usuario; después devuelve el resultado con una ruta definida.
+- **Workflow:** recibe el ticket desde una integración, valida campos, clasifica, aplica reglas y devuelve JSON para que n8n cree o enrute el ticket.
+
+> **Regla práctica:** generación independiente → Completion; conversación sencilla → Chatbot; decisiones dinámicas con herramientas → Agent; conversación con rutas explícitas → Chatflow; proceso estructurado o integración → Workflow.
 
 > 💡 **Analogía para clase:**
-> - **Chat genérico** = Contratar un consultor junior diferente cada día
-> - **Asistente** = Contratar un especialista con manual de procedimientos
-> - **Workflow** = Automatizar una línea de montaje con estaciones fijas
-> - **Agent** = Darle a un senior un objetivo y caja de herramientas
+> - **Completion** = Encargar una tarea puntual y recibir un resultado, sin conversación posterior
+> - **Chatbot** = Consultar a un especialista que responde y mantiene el hilo de la conversación
+> - **Agent** = Darle a un especialista un objetivo y una caja de herramientas limitada
+> - **Chatflow** = Guiar una conversación con un guion que tiene preguntas y rutas previstas
+> - **Workflow** = Automatizar una línea de montaje con estaciones fijas y una salida definida
 
 ### Instrucciones del sistema, variables de entrada y formato de salida
 
@@ -97,9 +119,9 @@ Clasificar alertas de monitoring, enriquecer con contexto operativo y recomendar
 |-------------------|-----------------|-------------|
 | **System Prompt** | Fijo en configuración de App | Reglas inmutables, rol, formato salida |
 | **Variables de entrada** | `{{variable_name}}` en prompt / Start node | Datos dinámicos por ejecución (alerta, ticket) |
-| **Knowledge Base (RAG)** | Retrieval automático en Chat/Workflow | Documentación, runbooks, políticas, FAQs |
-| **Conversation History** | Automático en Chat App | Contexto conversacional (follow-ups) |
-| **Tools/Function Calling** | Agent / Workflow nodes | Acciones externas (API, DB, código) |
+| **Knowledge Base (RAG)** | Retrieval disponible en apps conversacionales y flujos compatibles | Documentación, runbooks, políticas, FAQs |
+| **Conversation History** | Chatbot / Chatflow (según configuración) | Contexto para preguntas de seguimiento |
+| **Tools/Function Calling** | Agent decide cuándo llamar; Chatflow/Workflow pueden incluir pasos de herramientas | Consultas o acciones externas (API, DB, código), con permisos limitados |
 
 #### Criterios de aceptación (Definition of Done para prompts)
 
@@ -145,11 +167,18 @@ Clasificar alertas de monitoring, enriquecer con contexto operativo y recomendar
 
 ## 4.2 Construcción visual en Dify
 
-### Creación de una aplicación conversacional de laboratorio
+### Elegir y crear el tipo de aplicación adecuado
+
+Para el laboratorio de clasificación conversacional se usará un **Chatbot**. Antes de crear una app, responde:
+
+1. ¿Cada solicitud es independiente o se necesitan preguntas de seguimiento?
+2. ¿El modelo puede resolverla directamente o necesita herramientas?
+3. ¿Los pasos y decisiones deben estar definidos de antemano?
+4. ¿El consumidor necesita una conversación o una salida para otro sistema?
 
 > **Pasos en Dify UI (demo en vivo):**
 
-1. **Create App** → **Chat App**
+1. **Create App** → **Chatbot** (el nombre visible puede variar según la versión de Dify).
 2. **Model Provider**: Seleccionar (OpenAI GPT-4o, Azure OpenAI, Ollama local, etc.)
 3. **System Prompt**: Pegar plantilla del módulo 4.1
 4. **Variables**: Definir `alert_json`, `cmdb_data`, `runbook_summary` (tipo: `text` / `json`)
@@ -178,19 +207,23 @@ Clasificar alertas de monitoring, enriquecer con contexto operativo y recomendar
 
 > 💬 **Ejercicio rápido:** "Diseñad en 5 min el prompt de sistema para un **Asistente de Code Review** que recibe PR diff y devuelve comentarios estructurados."
 
-### Diseño de un workflow con pasos de extracción, clasificación y resumen
+### Diferencias entre Chatbot, Chatflow y Workflow
 
-> **Dify Workflow (Visual) vs Chat App:**
+Chatbot, Chatflow y Workflow pueden trabajar con texto y modelos, pero el formato de interacción y el control del proceso cambia:
 
-| Característica | Chat App | Workflow |
-|----------------|----------|----------|
-| **Interfaz** | Conversacional | API / Batch / Programa |
-| **Estructura** | Un prompt + historia | DAG de nodos (LLM, Tool, Code, IF, etc.) |
-| **Salida** | Texto/Markdown | JSON estructurado (definido en End node) |
-| **Control** | Prompt engineering | Ingeniería de flujo + prompt por nodo |
-| **Casos de uso** | Soporte interactivo, Q&A | Procesamiento documental, pipelines, ETL IA |
+| Característica | Chatbot | Chatflow | Workflow |
+|----------------|---------|----------|----------|
+| **Interfaz principal** | Chat con el modelo | Chat sobre un grafo visual | Ejecución manual, API o proceso integrado |
+| **Quién define los pasos** | Principalmente el prompt y el modelo | El diseñador define nodos y ramas | El diseñador define nodos y ramas |
+| **Conversación / estado** | Historial para follow-ups, según configuración | Conversación y variables del flujo | Variables de la ejecución; no se presenta como chat |
+| **Salida típica** | Respuesta de texto | Respuesta conversacional, potencialmente con rutas | Resultado de ejecución; puede ser JSON estructurado |
+| **Ejemplo** | Responder preguntas frecuentes de IT | Guiar al usuario por un diagnóstico de VPN | Procesar una alerta y devolver una recomendación |
 
-#### Workflow ejemplo: "Procesamiento de Post-Mortem"
+**Ejemplo de flujo conversacional (Chatflow):** el usuario describe un fallo de VPN → un nodo clasifica el problema → una condición comprueba si se conoce el sistema operativo → si falta, el flujo pregunta «¿Windows o macOS?» → con la respuesta, consulta el runbook y entrega pasos aplicables. La ruta es diseñada y revisable; no depende de que el modelo invente el proceso.
+
+### Diseño de un Workflow con extracción, clasificación y resumen
+
+#### Dify Workflow ejemplo: "Procesamiento de Post-Mortem"
 
 ```
 START (input: post_mortem_text)
@@ -215,13 +248,15 @@ CODE Node: "Combinar resultados" → final_json
 END (output: final_json)
 ```
 
-> 💡 **Nodos clave Dify Workflow:**
+> 💡 **Nodos clave Dify Workflow / Chatflow:**
 > - **LLM Node**: Prompt + variables + output schema (JSON)
 > - **Tool Node**: HTTP Request, Code Execution, Search, Custom
 > - **Code Node**: Python/JS para transformar datos entre nodos
 > - **IF/ELSE**: Lógica condicional basada en outputs previos
-> - **Question Classifier**: Enrutar por tipo de consulta (solo Chat)
+> - **Question Classifier**: Enrutar según la intención o tipo de consulta
 > - **Variable Assigner/Extractor**: Manejo de estado
+
+> **Elección del tipo de app para este ejemplo:** si el post-mortem llega desde un sistema y debe producir siempre una salida estructurada, usa **Workflow**. Si un analista conversa con la app y necesita que le solicite aclaraciones, usa **Chatflow**. Si solo se pide un resumen independiente, **Completion** puede ser suficiente.
 
 ### Pruebas iterativas con entradas correctas, incompletas y ambiguas
 
@@ -295,7 +330,7 @@ END (output: final_json)
 
 ### Lab 4.1 - Crear un asistente técnico para clasificar incidencias o solicitudes
 
-> **Duración:** 25 min | **Objetivo:** Chat App funcional en Dify
+> **Duración:** 25 min | **Objetivo:** Chatbot funcional en Dify
 
 #### Especificación
 
@@ -339,7 +374,7 @@ Clasificar tickets entrantes: categoría, prioridad, equipo asignado, SLA, prime
 
 #### Pasos en Dify
 
-1. Create App → **Chat App**
+1. Create App → **Chatbot**
 2. Model: GPT-4o / GPT-4o-mini (lab)
 3. System Prompt: Pegar arriba
 4. Variables: `ticket_text` (text), `requester_dept` (text, optional)
@@ -461,7 +496,10 @@ Clasificar tickets entrantes: categoría, prioridad, equipo asignado, SLA, prime
 
 | Concepto | Clave |
 |----------|-------|
-| **Chat App vs Workflow** | Conversacional vs Pipeline estructurado |
+| **Completion** | Generación de texto para solicitudes independientes |
+| **Chatbot vs Chatflow** | Chat directo con el modelo vs conversación guiada por un grafo |
+| **Agent** | El modelo decide dinámicamente si usa herramientas; aplicar límites y controles |
+| **Workflow de Dify** | Pipeline visual con pasos definidos; no confundir con Workflow de n8n |
 | **System Prompt = Contrato** | Rol, Objetivo, Contexto, Inputs, Constraints, Output Schema, Examples |
 | **Temperature 0** | Obligatorio para asistentes técnicos deterministas |
 | **Output Schema** | JSON Schema en LLM Node / Prompt = parseable garantizado |
