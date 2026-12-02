@@ -98,10 +98,24 @@ docker compose -f docker-compose.lab.yml down -v
 
 | Tipo | Para qué | Control |
 |------|----------|---------|
-| **Chat Assistant** | Conversación guiada, clasificación, FAQ | Prompt sistema fijo |
-| **Agent** | Tareas abiertas, planifica + usa tools | Tools allowlist + approval |
-| **Workflow** | Pipeline IA determinista (extraer → clasificar → resumir) | Pasos fijos, output schema |
+| **Completion** | Generación de texto para una solicitud independiente | Prompt y formato de salida |
+| **Chatbot** | Conversación directa, preguntas y respuestas | Prompt e historial configurables |
+| **Agent** | Tareas abiertas, decide y usa tools | Tools allowlist + approval |
+| **Chatflow** | Conversación guiada con nodos y ramas | Grafo visual controlado |
+| **Workflow** | Pipeline IA para extracción → clasificación → resumen | Pasos fijos, output schema |
 | **Knowledge Base** | RAG: indexar docs → recuperar → responder | Chunking + Retrieval config |
+
+## 🧩 Dify - Roles de modelos del sistema
+
+| Rol | Función |
+|-----|---------|
+| **System Reasoning Model** | Razonamiento del sistema en funciones compatibles; separado del modelo principal de una app |
+| **Embedding Model** | Convierte documentos y consultas en vectores para búsqueda semántica |
+| **Rerank Model** | Reordena fragmentos candidatos recuperados según la consulta |
+| **Speech-to-Text Model** | Transcribe audio hablado a texto |
+| **Text-to-Speech Model** | Genera audio hablado a partir de texto |
+
+> Embedding y Rerank se explican con más detalle en el [Módulo 5](modulos/modulo-05-rag-conocimiento.md); System Reasoning Model y Agent, en el [Módulo 6](modulos/modulo-06-orquestacion-agentes.md). La disponibilidad depende del proveedor y la versión de Dify.
 
 ---
 

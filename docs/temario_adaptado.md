@@ -11,7 +11,7 @@
 | 1. Fundamentos de automatización y agentes sin código | 2h | **Módulo 1** | `modulo-01-fundamentos.md` | ✅ Completo |
 | 2. Primer workflow práctico con n8n | 2h | **Módulo 2** | `modulo-02-primer-workflow.md` | ✅ Completo |
 | 3. Eventos, webhooks e integración con sistemas | 2h | **Módulo 3** | `modulo-03-eventos-webhooks.md` | ✅ Completo |
-| 4. Asistentes y workflows de IA con Dify | 2h | **Módulo 4** | `modulo-04-asistentes-dify.md` | ✅ Completo |
+| 4. Asistentes y workflows de IA con Dify | 2h | **Módulo 4** | `modulo-04-asistentes-dify.md` | ✅ Completo (tipos de app y roles de modelos) |
 | 5. RAG y bases de conocimiento para documentación técnica | 2h | **Módulo 5** | `modulo-05-rag-conocimiento.md` | ✅ Completo |
 | 6. Orquestación de agentes con Dify y n8n | 3h | **Módulo 6** | `modulo-06-orquestacion-agentes.md` | ✅ Completo |
 | 7. Seguridad, gobierno y calidad en automatizaciones con IA | 2h | **Módulo 7** | `modulo-07-seguridad-gobierno.md` | ✅ Completo |
@@ -471,7 +471,7 @@ http {
 
 | Lab Original | Adaptación Ubuntu 20.04 |
 |--------------|-------------------------|
-| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://<IP_DE_TU_SERVIDOR>:8080/`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chat Assistant"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
+| **Lab 4.1** Asistente técnico clasificar incidencias | **Acceso Dify**: `http://<IP_DE_TU_SERVIDOR>:8080/`<br>**Setup inicial**: Registrar usuario admin → Crear App tipo "Chatbot"<br>**Model Provider**: Configurar en Settings → Model Provider (OpenAI / Azure / Ollama local) |
 | **Lab 4.2** Prompts con objetivo/contexto/restricciones | **System Prompt**: Copiar plantilla del módulo 4<br>**Variables**: Definir en Start node: `alert_json`, `cmdb_data`, `runbook_summary` |
 | **Lab 4.3** Comparar resultados | **Testing**: Usar "Debug & Preview" panel en Dify<br>**Documentar**: Capturas de pantalla + tabla comparativa en doc compartido |
 
@@ -497,7 +497,7 @@ http {
 | Lab Original | Adaptación Ubuntu 24.04 |
 |--------------|-------------------------|
 | **Lab 5.1** Crear KB con docs ficticias | **Docs fuente**: Usar `/docs/modulos/*.md` del propio curso como docs de prueba<br>**Subida**: Dify → Knowledge → Create Knowledge → Upload .md files<br>**Chunking**: Recursive, 800 tokens, 100 overlap |
-| **Lab 5.2** Asistente solo con KB | **App tipo**: "Chat Assistant" + Knowledge Base vinculada<br>**Retrieval**: Hybrid Search + Rerank (si modelo lo soporta)<br>**Prompt**: "Responde SOLO usando la base de conocimiento. Si no hay info → 'No tengo información suficiente'" |
+| **Lab 5.2** Asistente solo con KB | **App tipo**: "Chatbot" + Knowledge Base vinculada<br>**Retrieval**: Hybrid Search + Rerank (si hay modelo compatible configurado)<br>**Prompt**: "Responde SOLO usando la base de conocimiento. Si no hay info → 'No tengo información suficiente'" |
 | **Lab 5.3** Detectar respuestas no fundamentadas | **Test cases**: Preguntas dentro de alcance, fuera de alcance, ambiguas<br>**Evaluación**: Verificar citas [doc_1], [doc_3] en respuestas<br>**Mejora**: Ajustar chunking / prompt / retrieval settings |
 
 #### Documentos de Prueba para RAG (Usar los propios módulos)

@@ -139,7 +139,7 @@ Para cada escenario, decidid qué herramienta usar y justificad:
 | Escenario | ¿n8n o Dify? | Justificación |
 |-----------|--------------|---------------|
 | "Cada día a las 6am, consulta API de AWS y genera reporte de costes en Slack" | **n8n** | Schedule + HTTP Request + Slack = determinista |
-| "Usuario pregunta en Slack: '¿Cómo configuro webhook en n8n?' y bot responde" | **Dify** | Chat Assistant con KB de docs n8n |
+| "Usuario pregunta en Slack: '¿Cómo configuro webhook en n8n?' y bot responde" | **Dify** | Chatbot con KB de docs n8n |
 | "Alerta de disco lleno → enriquece con CMDB → clasifica P1/P2 → crea ticket Jira → notifica on-call" | **n8n + Dify** | n8n orquesta, Dify clasifica/enriquece |
 | "Usuario sube PDF de 50 páginas → extrae requisitos → genera user stories en Jira" | **Dify** | Workflow IA: extracción → transformación → API Jira |
 | "Cada hora, consulta API de GitHub y sincroniza issues con Jira" | **n8n** | Schedule + HTTP Request + Jira = determinista |
@@ -192,7 +192,7 @@ Para cada escenario, decidid qué herramienta usar y justificad:
 
 | Tipo de app | Uso | Cuándo usar |
 |-------------|-----|-------------|
-| **Chat Assistant** | Conversación guiada por prompt de sistema | Soporte L1, FAQ, clasificación inicial |
+| **Chatbot** | Conversación guiada por prompt de sistema | Soporte L1, FAQ, clasificación inicial |
 | **Agent** | Planifica + usa tools (API, código, búsqueda) | Tareas abiertas: "investiga y propón solución" |
 | **Workflow** | Pasos de IA encadenados (extraer → clasificar → resumir) | Procesamiento documental, pipelines RAG |
 | **Knowledge Base** | RAG: indexar docs → recuperar contexto → responder | Documentación técnica, runbooks, políticas |

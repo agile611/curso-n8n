@@ -331,7 +331,7 @@ Luego en Dify:
 
 ### 2.4 Crear App "Lab Classifier" (Módulo 4)
 
-1. **Studio** → **Create App** → **Chat Assistant**
+1. **Studio** → **Create App** → **Chatbot**
 2. Nombre: `Lab - Alert Classifier`
 3. **System Prompt**: Copiar del Módulo 4 (plantilla completa)
 4. **Variables** (en Start node):
@@ -465,7 +465,7 @@ curl -X POST http://<IP_DE_TU_SERVIDOR>/n8n/webhook/alertas/monitoring \
    - "¿Qué es RAG?" (fuera de alcance docs del curso)
 
 **Lab 5.2 - Asistente RAG:**
-1. Nueva App → Chat Assistant → Nombre: `Lab - Course Assistant`
+1. Nueva App → Chatbot → Nombre: `Lab - Course Assistant`
 2. Vincular Knowledge Base: `Lab Course Docs`
 3. System Prompt: "Responde SOLO usando la base de conocimiento. Cita fuentes. Si no hay info → 'No tengo información suficiente en la documentación del curso.'"
 4. Test mismas consultas + verificar citas [doc_1], [doc_2]
@@ -621,7 +621,7 @@ Cada alumno debe entregar:
   - [ ] Capturas de ejecución exitosa (Execution Log verde)
   - [ ] Documentación workflows (plantilla `workflow_doc_template.md`)
 - [ ] **Dify Apps** exportadas (via Settings → Backup) o capturas:
-  - [ ] Chat Assistant Clasificador (Módulo 4)
+  - [ ] Chatbot Clasificador (Módulo 4)
   - [ ] Knowledge Base + Asistente RAG (Módulo 5)
   - [ ] Analysis Workflow (Módulo 6)
 - [ ] **Caso Final (Módulo 9)**:

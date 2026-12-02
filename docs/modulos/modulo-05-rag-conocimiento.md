@@ -43,11 +43,13 @@ Al finalizar, los participantes podrán:
 
 | Componente | Función | Opciones en Dify |
 |------------|---------|------------------|
-| **Embedding Model** | Texto → Vector (semántica) | `text-embedding-3-large`, `text-embedding-ada-002`, `bge-large`, local (Ollama) |
+| **Embedding Model** | Documento y consulta → vector semántico para indexar y recuperar fragmentos | `text-embedding-3-large`, modelos multilingües compatibles o proveedor local |
 | **Vector Database** | Almacena vectores + metadatos | Dify built-in (Weaviate), PostgreSQL + pgvector, Milvus, Qdrant |
 | **Chunking** | Divide docs en trozos recuperables | Recursive (default), Markdown-aware, Custom (code) |
-| **Retrieval** | Busca chunks relevantes | Vector only, Hybrid (keyword + vector), Rerank |
+| **Retrieval** | Busca chunks relevantes; un Rerank Model opcional los vuelve a ordenar | Vector only, Hybrid (keyword + vector), Rerank |
 | **Generation** | LLM usa chunks como contexto | System prompt + retrieved chunks + query → Answer |
+
+> **Modelos del sistema en Dify:** Embedding y Rerank son roles de modelo distintos del LLM que redacta la respuesta. Consulta la [visión general de roles de modelo](modulo-04-asistentes-dify.md); aquí se desarrolla su configuración y evaluación para RAG.
 
 > 💡 **Por qué RAG para docs técnicas:**
 > - **Actualizable**: Cambias doc → re-indexas → respuestas actualizadas (sin reentrenar)
@@ -109,7 +111,7 @@ review_date: "2026-07-10"
 | **Search Method** | **Hybrid Search** (Vector + Keyword BM25) | Mejor recall en términos técnicos exactos + semántica |
 | **Top K** | 5-10 chunks | Más contexto = mejor respuesta, pero más tokens/latencia |
 | **Score Threshold** | 0.5-0.7 (cosine similarity) | Filtra ruido; muy alto = pierdes info relevante |
-| **Rerank Model** | `bge-reranker-large` / `cohere-rerank-v3` | Reordena top-k por relevancia real (mejora precision) |
+| **Rerank Model** | Modelo compatible con reranking, por ejemplo `bge-reranker-large` o `cohere-rerank-v3` | Vuelve a ordenar los candidatos según la consulta; puede mejorar precisión, con coste y latencia adicionales |
 | **Metadata Filter** | `domain:kubernetes`, `version:latest` | **Esencial** para aislar versiones/productos |
 
 #### Prompt de generación con citas (System Prompt RAG)
@@ -215,7 +217,7 @@ def evaluate_groundedness(answer, retrieved_chunks):
 1. **Knowledge** → **Create Knowledge Base**
 2. **Nombre**: `Tech Docs - Platform Engineering`
 3. **Descripción**: `Runbooks, arquitectura, APIs, políticas para Platform Team`
-4. **Embedding Model**: `text-embedding-3-large` (o `bge-large-zh` si docs en español)
+4. **Embedding Model**: `text-embedding-3-large` u otro modelo multilingüe compatible con el proveedor elegido
 5. **Chunk Settings**: 
    - Mode: `Automatic` (Markdown-aware)
    - Chunk size: `800` tokens
@@ -224,7 +226,7 @@ def evaluate_groundedness(answer, retrieved_chunks):
    - Search: `Hybrid Search`
    - Top K: `8`
    - Score Threshold: `0.6`
-   - Rerank: `Enabled` → `bge-reranker-large`
+   - Rerank: `Enabled` → un modelo compatible, por ejemplo `bge-reranker-large`
 7. **Permissions**: `Team: Platform Engineering` (RBAC)
 8. **Save** → **Upload Documents**
 

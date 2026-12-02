@@ -37,7 +37,8 @@
 
 | Término | Definición |
 |---------|------------|
-| **Embedding** | Representación vectorial de texto (semántica). Modelo típico: `text-embedding-3-large` (OpenAI) o `bge-large` (open source). |
+| **Embedding** | Representación vectorial de texto que facilita búsquedas por similitud semántica. |
+| **Embedding Model (Dify)** | Rol de modelo que transforma documentos y consultas en vectores para la indexación y recuperación semántica de una Knowledge Base. Si se cambia, puede ser necesario reindexar los documentos. |
 | **Error Budget** | Porcentaje de fallos permitidos en una ventana de tiempo (ej. 0.5%/mes). Base para políticas de freeze deploys. |
 
 ## G
@@ -106,7 +107,7 @@
 | Término | Definición |
 |---------|------------|
 | **RAG (Retrieval-Augmented Generation)** | Arquitectura: Embedding → Vector DB → Top-K retrieval → LLM con contexto → Respuesta con citas. |
-| **Rerank** | Re-ordenación de chunks recuperados por relevancia semántica (modelo: `bge-reranker-large`, `cohere-rerank-v3`). Mejora precision. |
+| **Rerank Model (Dify)** | Rol de modelo que vuelve a puntuar y ordenar fragmentos candidatos según su relevancia para la consulta. Complementa la recuperación inicial; no genera la respuesta y puede añadir latencia y coste. |
 | **Retry / Backoff** | Reintento automático en fallos transitorios (5xx, 429, timeout). Config: max 3 intentos, 5s intervalo, exponential backoff. |
 | **RBAC (Role-Based Access Control)** | Control de acceso por roles: Developer, Operator, Platform Lead, Security Auditor, On-Call. |
 
@@ -117,12 +118,15 @@
 | **SLA / SLO / SLI** | Service Level Agreement / Objective / Indicator. Compromisos de disponibilidad, latencia, error rate. |
 | **SemVer** | Versionado semántico: MAJOR.MINOR.PATCH. Breaking changes = MAJOR. |
 | **Safety Gate** | Validación en n8n post-Dify: confidence threshold, action_type allowlist, approval_required check, dry-run. |
+| **Speech-to-Text Model (Dify)** | Rol de modelo que convierte audio hablado en texto para una app compatible. La precisión depende, entre otros factores, del modelo, el idioma y el ruido de la grabación. |
+| **System Reasoning Model (Dify)** | Rol de modelo del sistema para funciones de razonamiento que lo admitan. Es distinto del modelo principal elegido en cada app y no implica que ese modelo principal tenga capacidades de uso de herramientas. |
 
 ## T
 
 | Término | Definición |
 |---------|------------|
 | **Temperature** | Parámetro LLM que controla aleatoriedad. 0 = determinista (obligatorio en asistentes técnicos). 0.7 = creativo. |
+| **Text-to-Speech Model (Dify)** | Rol de modelo que genera audio hablado a partir del texto de respuesta de una app compatible. El modelo puede determinar voces e idiomas disponibles, latencia y coste. |
 | **Token** | Unidad de facturación LLM (~4 chars en inglés). Input + Output tokens determinan coste. |
 | **Tool (Dify Agent)** | Función expuesta al agente: nombre, descripción, JSON Schema params, return schema. Ej: `restart_k8s_deployment`. |
 

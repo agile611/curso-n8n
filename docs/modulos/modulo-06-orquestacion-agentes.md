@@ -10,6 +10,7 @@ Al finalizar, los participantes podrán:
 
 - Diseñar **patrones de integración** n8n ↔ Dify (event-driven, human-in-loop, structured output)
 - Construir **agentes con herramientas limitadas y verificables** en Dify
+- Distinguir el **System Reasoning Model** del modelo principal de una aplicación Agent
 - Implementar **validación previa, aprobación humana y registro de acciones** agénticas
 - Aplicar **criterios de interrupción, reorientación y escalado** de tareas agénticas
 - Orquestar **workflows híbridos** determinista + IA con trazabilidad completa
@@ -696,6 +697,8 @@ Respond to Webhook (Sync) / Slack (Async)
 4. **Tools**: Añadir las 4 tools arriba (type: `API`, config con n8n webhook URLs + auth)
 5. **Max Iterations**: 5
 6. **Publish** → Test en Playground
+
+> **Modelo principal y System Reasoning Model:** el modelo principal se configura en la app Agent y debe admitir el uso de herramientas requerido por este laboratorio. El rol **System Reasoning Model** se configura aparte en los modelos del sistema de Dify y solo se usa en las funciones que lo soporten. Puede coincidir con el modelo principal o ser otro compatible; verifica el comportamiento con el proveedor y la versión de Dify del laboratorio. No asumas que seleccionar un modelo de razonamiento habilita por sí solo el function calling del Agent.
 
 **Prompt de tool usage (añadir a System Prompt):**
 ```markdown

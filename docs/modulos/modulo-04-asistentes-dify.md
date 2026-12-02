@@ -9,6 +9,7 @@
 Al finalizar, los participantes podrán:
 
 - Diferenciar **Chatbot, Completion, Agent, Chatflow y Workflow** en Dify y elegir según caso de uso
+- Distinguir los **roles de modelos del sistema** de Dify del modelo configurado en cada aplicación
 - Diseñar **prompts efectivos** con rol, contexto, restricciones y formato de salida
 - Construir **workflows de IA visuales** (extracción → clasificación → resumen)
 - Evaluar respuestas y aplicar **prompt engineering iterativo**
@@ -166,6 +167,26 @@ Clasificar alertas de monitoring, enriquecer con contexto operativo y recomendar
 ---
 
 ## 4.2 Construcción visual en Dify
+
+### Roles de modelos del sistema en Dify
+
+Además del modelo de lenguaje que se selecciona para una aplicación, Dify permite configurar modelos para capacidades concretas. Son **roles de modelo**, no tipos de aplicación, y solo estarán disponibles cuando la versión de Dify y el proveedor configurado los admitan.
+
+En la configuración del workspace, busca **Model Provider / System Model Settings** para asignar estos roles; los nombres y la ubicación exactos pueden variar entre versiones de Dify.
+
+| Rol en Dify | Función | Ejemplo | Desarrollo en el curso |
+|-------------|---------|---------|------------------------|
+| **System Reasoning Model** | Modelo asignado a las funciones de razonamiento del sistema que lo soporten. Puede intervenir en tareas de planificación o razonamiento de un Agent; no sustituye necesariamente al modelo principal de la app. | Un Agent analiza una petición y decide si consultar una herramienta de solo lectura antes de responder. | Introducción aquí; integración y límites de Agent en el [Módulo 6](modulo-06-orquestacion-agentes.md). |
+| **Embedding Model** | Convierte documentos y consultas en vectores para poder buscar contenido por similitud semántica. | Indexar un runbook y recuperar sus fragmentos ante una pregunta sobre OOMKilled. | Configuración y laboratorio en el [Módulo 5](modulo-05-rag-conocimiento.md). |
+| **Rerank Model** | Vuelve a puntuar y ordenar los fragmentos candidatos según su relevancia para la consulta; no redacta la respuesta. | De varios fragmentos recuperados sobre memoria, prioriza el que describe el procedimiento exacto para un pod OOMKilled. | Configuración y evaluación en el [Módulo 5](modulo-05-rag-conocimiento.md). |
+| **Speech-to-Text Model** | Transcribe audio hablado a texto para que una app compatible pueda procesar la consulta. | El usuario pregunta por voz «¿cómo reviso la presión de disco?» y Dify recibe la transcripción. | Entrada de voz y sus límites se tratan en esta sección. |
+| **Text-to-Speech Model** | Convierte en audio el texto generado por una app compatible. | Dify lee en voz alta los pasos de un runbook después de responder. | Salida de voz y sus límites se tratan en esta sección. |
+
+> **No confundas el modelo de la app con un modelo del sistema.** El modelo principal de una app genera la respuesta y, en un Agent, debe admitir las capacidades que este requiere, como el uso de herramientas. Los roles del sistema cubren tareas especializadas. Pueden usar el mismo proveedor o proveedores diferentes, siempre que sean compatibles.
+
+**Ejemplo de flujo de voz con RAG:** audio → **Speech-to-Text** → consulta en texto → **Embedding Model** y búsqueda en la Knowledge Base → (opcional) **Rerank Model** → modelo principal de la app redacta la respuesta → (opcional) **Text-to-Speech** genera audio. El **System Reasoning Model** es un rol aparte y solo participa en las funciones que lo utilizan.
+
+Al seleccionar modelos, comprueba la compatibilidad con el proveedor y la tarea, los idiomas y formatos admitidos, la latencia, el coste y las condiciones de tratamiento de datos. Para embeddings, cambiar de modelo puede requerir reindexar la base de conocimiento; prueba recuperación y calidad de respuesta después del cambio. Reranking y voz pueden añadir latencia y coste.
 
 ### Elegir y crear el tipo de aplicación adecuado
 
@@ -496,6 +517,7 @@ Clasificar tickets entrantes: categoría, prioridad, equipo asignado, SLA, prime
 
 | Concepto | Clave |
 |----------|-------|
+| **Modelos del sistema** | Reasoning, Embedding, Rerank, Speech-to-Text y Text-to-Speech son roles de modelo, no tipos de app |
 | **Completion** | Generación de texto para solicitudes independientes |
 | **Chatbot vs Chatflow** | Chat directo con el modelo vs conversación guiada por un grafo |
 | **Agent** | El modelo decide dinámicamente si usa herramientas; aplicar límites y controles |
