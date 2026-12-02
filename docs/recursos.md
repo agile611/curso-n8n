@@ -152,7 +152,7 @@
 | **Organización** | Agile611 |
 | **Email** | guillem@agile611.com |
 | **Web** | https://agile611.com |
-| **LinkedIn** | https://linkedin.com/in/guillemhernandez |
+| **LinkedIn** | https://linkedin.com/in/guillemhs |
 
 ---
 
