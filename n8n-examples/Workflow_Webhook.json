@@ -1,0 +1,492 @@
+{
+  "name": "Workflow Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e42407d6-3248-4f30-815b-33663e593f0d",
+              "name": "=valid",
+              "value": "={{ !!$json.body.data.alertname && !!$json.body.data.instance && !!$json.body.data.severity }}",
+              "type": "boolean"
+            },
+            {
+              "id": "93f24e19-5783-44f0-aa96-ef675273c0f2",
+              "name": "alertname",
+              "value": "={{ $json.body.data.alertname }}",
+              "type": "string"
+            },
+            {
+              "id": "9d8d81b0-e8bc-475f-b0c7-d829d3848b46",
+              "name": "instance",
+              "value": "={{ $json.body.data.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "fe01e401-2698-401c-9fbb-6cbb3219ce7f",
+              "name": "severity_norm",
+              "value": "={{ $json.body.data.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "c133cec8-92e8-489e-98c3-11924bc9406b",
+              "name": "=is_critical",
+              "value": "={{ $json.body.data.severity === 'Critical'}}",
+              "type": "boolean"
+            },
+            {
+              "id": "93a077cb-d163-4aa7-9530-0bdde58a0a17",
+              "name": "environment",
+              "value": "={{ $json.body.data.environment }}",
+              "type": "string"
+            },
+            {
+              "id": "75bc4507-d4c6-4a5f-bc7b-b74a10692c6b",
+              "name": "received_at",
+              "value": "={{ $now.toLocal() }}",
+              "type": "string"
+            },
+            {
+              "id": "20250ee8-0e67-47a6-aa0f-10d836c7436c",
+              "name": "priority",
+              "value": "={{ $json.body.data.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        176
+      ],
+      "id": "77d61e6c-3f68-41b9-93b3-f81b95d8f996",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5c82ac1f-78a3-499a-8fd7-a3f199e43f7b",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        176
+      ],
+      "id": "348738fb-e765-4f7f-bb87-23446e08845e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "instance",
+              "value": "={{ $json.instance }}"
+            },
+            {
+              "name": "is_critical",
+              "value": "={{ $json.is_critical }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        160
+      ],
+      "id": "6d3be4d9-3be6-4d32-b586-f8058bd85adb",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "71e9dab9-6614-4944-8062-6fa99cce3776",
+              "leftValue": "={{ $json.json.is_critical }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        992,
+        160
+      ],
+      "id": "12cb9c24-7c6e-44a4-9073-a422535fa78e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2ae9345-a81e-4004-81ff-b2700761dcd0",
+              "name": "priority",
+              "value": "P1",
+              "type": "string"
+            },
+            {
+              "id": "a13de5b9-2406-44e9-a129-ddbf941db693",
+              "name": "sla_minutes",
+              "value": "15",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1184,
+        0
+      ],
+      "id": "381dbefa-22e4-4d7e-bfae-512c491853ca",
+      "name": "priority: \"P1\""
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f595c95-bdd3-42d2-86cc-95627cbcf879",
+              "name": "priority",
+              "value": "P2",
+              "type": "string"
+            },
+            {
+              "id": "d4b15cec-cf39-4de4-9496-14d4892ebe48",
+              "name": "sla_minutes",
+              "value": "60",
+              "type": "string"
+            },
+            {
+              "id": "6f53309a-daff-44cc-b6fe-9d98c0a46938",
+              "name": "priority",
+              "value": "={{ $('HTTP Request').item.json.json.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1184,
+        288
+      ],
+      "id": "9d22879f-c2db-46bc-9f31-f9c07461f4d9",
+      "name": "priority: \"P2\""
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1424,
+        144
+      ],
+      "id": "39801231-ccb6-4b28-bf2a-567686b22f14",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.5:5001/v1/chat-messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"inputs\": {\n      \"alert_json\": \"{\\\"alert\\\":\\\"test message\\\",\\\"severity\\\":\\\"info\\\"}\",\n      \"cmdb_data\": \"Test CMDB data\",\n      \"runbook_summary\": \"Test runbook summary\"\n    },\n    \"query\": \"Please analyze this alert.\",\n    \"response_mode\": \"blocking\",\n    \"user\": \"n8n-test\"\n  }",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1632,
+        144
+      ],
+      "id": "7d1d0851-5296-434c-97ef-5c59ef70718c",
+      "name": "Dify Agent (A LA ESPERA DEL MODULO 6)",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "5cKk7oGK2gzotC92",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1856,
+        144
+      ],
+      "id": "10f7e519-4f6d-4fec-94e7-bc22f389a396",
+      "name": "Respond to Webhook",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        704,
+        352
+      ],
+      "id": "8dddc527-2f93-40e5-860c-aad32bf01d94",
+      "name": "Respond to Webhook1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/alertas/monitoring",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        176
+      ],
+      "id": "5554d4af-9084-44b5-93f4-4c8627b3bb29",
+      "name": "Webhook",
+      "webhookId": "fc9612c6-d81d-474b-8688-af9e3a67249b",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ph4LjasGIDzvmQbc",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "192.168.1.5:5678",
+            "user-agent": "curl/8.7.1",
+            "accept": "*/*",
+            "content-type": "application/json",
+            "x-webhook-token": "lab-token-2026",
+            "content-length": "131"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "data": {
+              "alertname": "HighCPUUsage",
+              "instance": "srv-web-01:9100",
+              "severity": "Critical",
+              "environment": "production",
+              "priority": "P1"
+            }
+          },
+          "webhookUrl": "http://192.168.1.5:5678/webhook/alertas/monitoring",
+          "executionMode": "production"
+        },
+        "binary": {
+          "data": {
+            "data": "eyJkYXRhIjp7ImFsZXJ0bmFtZSI6IkhpZ2hDUFVVc2FnZSIsImluc3RhbmNlIjoic3J2LXdlYi0wMTo5MTAwIiwic2V2ZXJpdHkiOiJDcml0aWNhbCIsImVudmlyb25tZW50IjoicHJvZHVjdGlvbiIsInByaW9yaXR5IjoiUDEifX0=",
+            "mimeType": "application/json"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "priority: \"P1\"",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "priority: \"P2\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "priority: \"P1\"": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "priority: \"P2\"": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Dify Agent (A LA ESPERA DEL MODULO 6)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dify Agent (A LA ESPERA DEL MODULO 6)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "27a3e739-80d8-47e8-a718-83a36890f682",
+  "meta": {
+    "instanceId": "90929be10cd66defc674fdbd185d3358434146f02329637c2426ea02631dbadc"
+  },
+  "nodeGroups": [],
+  "id": "HzqjvzlIET2hWEBc",
+  "tags": []
+}
